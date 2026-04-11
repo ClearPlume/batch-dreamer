@@ -1,0 +1,23 @@
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+src/main/gen/
+.intellijPlatform/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/gradle.xml
+.idea/misc.xml
+.idea/AICommit.xml
+.idea/kotlinc.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+.claude/
