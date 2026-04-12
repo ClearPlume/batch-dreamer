@@ -51,17 +51,21 @@ private fun String.toValidKotlinIdentifier(): String {
     return this
 }
 
+private data class ModelSpec(val dir: String, val subDir: String = "") {
+    val scanPath: String = if (subDir.isEmpty()) dir else "$dir/$subDir"
+}
+
 private val modelTypes = mapOf(
-    "Checkpoint" to "checkpoints",
-    "DiffusionModel" to "diffusion_models",
-    "Clip" to "clip",
-    "Embedding" to "embeddings",
-    "Vae" to "vae",
-    "LoRA" to "loras",
-    "Upscaler" to "upscale_models",
-    "BBoxDetector" to "ultralytics/bbox",
-    "SegmDetector" to "ultralytics/segm",
-    "ControlNet" to "controlnet",
+    "Checkpoint" to ModelSpec("checkpoints"),
+    "DiffusionModel" to ModelSpec("diffusion_models"),
+    "Clip" to ModelSpec("clip"),
+    "Embedding" to ModelSpec("embeddings"),
+    "Vae" to ModelSpec("vae"),
+    "LoRA" to ModelSpec("loras"),
+    "Upscaler" to ModelSpec("upscale_models"),
+    "BBoxDetector" to ModelSpec("ultralytics", "bbox"),
+    "SegmDetector" to ModelSpec("ultralytics", "segm"),
+    "ControlNet" to ModelSpec("controlnet"),
 )
 private val comfyModelsDir: String by project
 
@@ -84,14 +88,14 @@ val generateModelTask by tasks.registering {
                 appendLine("package top.fallingangel.dreamer.config")
                 appendLine()
 
-                val checkpointDir = comfyModelsDir.resolve(path)
+                val modelDir = comfyModelsDir.resolve(path.scanPath)
                 appendLine("enum class $type(val value: String) {")
-                checkpointDir
+                modelDir
                     .walkTopDown()
                     .filter { it.isFile && it.extension in setOf("safetensors", "ckpt", "pth", "pt") }
                     .forEach { file ->
                         val propName = file.nameWithoutExtension.toValidKotlinIdentifier()
-                        val relPath = file.relativeTo(checkpointDir).invariantSeparatorsPath
+                        val relPath = file.relativeTo(comfyModelsDir.resolve(path.dir)).invariantSeparatorsPath
                         appendLine("    $propName(\"$relPath\"),")
                     }
                 appendLine("}")
