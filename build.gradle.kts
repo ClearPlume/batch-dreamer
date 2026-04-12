@@ -58,7 +58,7 @@ private val modelTypes = mapOf(
     "Embedding" to "embeddings",
     "Vae" to "vae",
     "LoRA" to "loras",
-    "Upscale" to "upscale_models",
+    "Upscaler" to "upscale_models",
     "BBoxDetector" to "ultralytics/bbox",
     "SegmDetector" to "ultralytics/segm",
     "ControlNet" to "controlnet",
