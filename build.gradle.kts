@@ -84,7 +84,6 @@ val generateModelTask by tasks.registering {
                 appendLine("package top.fallingangel.dreamer.config")
                 appendLine()
 
-                // Checkpoints
                 val checkpointDir = comfyModelsDir.resolve(path)
                 appendLine("enum class $type(val value: String) {")
                 checkpointDir
