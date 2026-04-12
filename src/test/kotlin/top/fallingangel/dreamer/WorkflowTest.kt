@@ -36,9 +36,9 @@ class WorkflowTest {
     fun `fails with multiple same-type ports`() {
         val illegalState = shouldThrowExactly<IllegalStateException> {
             workflow {
-                checkpoint(Model.CKNoobXL)
-                checkpoint(Model.MiaoMiaoHAREM)
-                lora(LoRA.Yidhari)
+                checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
+                checkpoint(Checkpoint.miaomiaoHarem_v195)
+                lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
             }
         }
 
@@ -49,7 +49,7 @@ class WorkflowTest {
     fun `fails when port type not available`() {
         val illegalState = shouldThrowExactly<IllegalStateException> {
             workflow {
-                lora(LoRA.Yidhari)
+                lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
             }
         }
 
@@ -66,12 +66,12 @@ class WorkflowTest {
         }
 
         val workflow = workflow {
-            val noob = checkpoint(Model.CKNoobXL)
-            checkpoint(Model.MiaoMiaoHAREM)
+            val noob = checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
+            checkpoint(Checkpoint.miaomiaoHarem_v195)
             lora {
                 model = noob.modelPort
                 clip = noob.clipPort
-                lora = LoRA.Yidhari
+                lora = LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`
             }
         }
 
@@ -95,7 +95,7 @@ class WorkflowTest {
         val seed = Random.nextULong()
 
         val workflow = workflow {
-            checkpoint(Model.MiaoMiaoHAREM)
+            checkpoint(Checkpoint.miaomiaoHarem_v195)
             val cuttedClip = clipLastLayer(-2)
 
             val positive = textEncode {

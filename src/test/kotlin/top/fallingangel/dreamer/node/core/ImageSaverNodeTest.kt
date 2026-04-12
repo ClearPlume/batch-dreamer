@@ -3,8 +3,8 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
+import top.fallingangel.dreamer.config.Checkpoint
 import top.fallingangel.dreamer.config.Extension
-import top.fallingangel.dreamer.config.Model
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
@@ -12,7 +12,7 @@ class ImageSaverNodeTest {
     @Test
     fun `produce correct json`() {
         val workflow = workflow {
-            checkpoint(Model.MiaoMiaoHAREM)
+            checkpoint(Checkpoint.miaomiaoHarem_v195)
 
             emptyLatent {
                 width = 1024

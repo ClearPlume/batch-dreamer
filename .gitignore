@@ -21,3 +21,4 @@ src/main/gen/
 *.ipr
 
 .claude/
+gradle.properties

@@ -1,5 +1,6 @@
 package top.fallingangel.dreamer.config
 
+@Suppress("unused")
 enum class Sampling(val value: String) {
     EPS("eps"),
     VPred("v_prediction"),
