@@ -12,6 +12,10 @@ interface ProducesVAE {
     val vaePort: VAEPort
 }
 
+interface ProducesConditioning {
+    val conditioningPort: ConditioningPort
+}
+
 interface ProducesLatent {
     val latentPort: LatentPort
 }
@@ -20,6 +24,10 @@ interface ProducesImage {
     val imagePort: ImagePort
 }
 
-interface ProducesConditioning {
-    val conditioningPort: ConditioningPort
+interface ProducesBBox {
+    val bboxPort: BBoxPort
+}
+
+interface ProducesSegm {
+    val segmPort: SegmPort
 }
