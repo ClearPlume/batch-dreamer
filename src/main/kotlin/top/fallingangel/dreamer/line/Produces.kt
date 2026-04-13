@@ -35,3 +35,7 @@ interface ProducesSegm {
 interface ProducesMask {
     val maskPort: MaskPort
 }
+
+interface ProducesSchedulerFunc {
+    val schedulerFuncPort: SchedulerFuncPort
+}
