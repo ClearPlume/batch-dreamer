@@ -31,3 +31,7 @@ interface ProducesBBox {
 interface ProducesSegm {
     val segmPort: SegmPort
 }
+
+interface ProducesMask {
+    val maskPort: MaskPort
+}
