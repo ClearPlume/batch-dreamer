@@ -63,8 +63,8 @@ private val modelTypes = mapOf(
     "Vae" to ModelSpec("vae"),
     "LoRA" to ModelSpec("loras"),
     "Upscaler" to ModelSpec("upscale_models"),
-    "BBoxDetector" to ModelSpec("ultralytics", "bbox"),
-    "SegmDetector" to ModelSpec("ultralytics", "segm"),
+    "BBox" to ModelSpec("ultralytics", "bbox"),
+    "Segm" to ModelSpec("ultralytics", "segm"),
     "ControlNet" to ModelSpec("controlnet"),
 )
 private val comfyModelsDir: String by project
