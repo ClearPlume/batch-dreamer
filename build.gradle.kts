@@ -66,6 +66,7 @@ private val modelTypes = mapOf(
     "BBox" to ModelSpec("ultralytics", "bbox"),
     "Segm" to ModelSpec("ultralytics", "segm"),
     "ControlNet" to ModelSpec("controlnet"),
+    "Sam" to ModelSpec("sams"),
 )
 private val comfyModelsDir: String by project
 

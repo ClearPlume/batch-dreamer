@@ -36,6 +36,10 @@ interface ProducesMask {
     val maskPort: MaskPort
 }
 
+interface ProducesSam {
+    val samPort: SamPort
+}
+
 interface ProducesSchedulerFunc {
     val schedulerFuncPort: SchedulerFuncPort
 }
