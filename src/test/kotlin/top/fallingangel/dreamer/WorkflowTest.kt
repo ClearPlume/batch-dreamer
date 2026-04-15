@@ -3,23 +3,13 @@ package top.fallingangel.dreamer
 import io.kotest.assertions.throwables.shouldThrowExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.jsonObject
-import top.fallingangel.dreamer.api.http
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.api.sendPrompt
 import top.fallingangel.dreamer.config.*
-import top.fallingangel.dreamer.node.core.checkpoint
-import top.fallingangel.dreamer.node.core.clipLastLayer
-import top.fallingangel.dreamer.node.core.emptyLatent
-import top.fallingangel.dreamer.node.core.imageSaver
-import top.fallingangel.dreamer.node.core.lora
-import top.fallingangel.dreamer.node.core.sampler
-import top.fallingangel.dreamer.node.core.textEncode
-import top.fallingangel.dreamer.node.core.vaeDecode
+import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.workflow.Shot
 import kotlin.random.Random
 import kotlin.random.nextULong
@@ -162,7 +152,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "kamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye, kamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim, simple background, blurry background, hand up, head tilt, looking at viewer, parted lips, finger to own chin, close-up, from side, face focus, soft light, warm light, masterpiece, best quality, amazing quality, high detail, ultra-detailed, very awa, newest, absurdres, very aesthetic, highres, embedding:Stable_Yogis_General_Positives_V1, embedding:Stable_Yogis_Anatomy_Positives_V1, embedding:Stable_Yogis_Realism_Positives_V1, depth of field, sharp focus, flawless skin, smooth skin, porcelain skin, realistic, photorealistic",
+                        "text": "realistic, photorealistic, subsurface scattering\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
                         "clip": [
                             "2",
                             0
@@ -271,9 +261,5 @@ class WorkflowTest {
         ).jsonObject
 
         workflow shouldBe expected
-
-        runBlocking {
-            http.sendPrompt(workflow)
-        }
     }
 }

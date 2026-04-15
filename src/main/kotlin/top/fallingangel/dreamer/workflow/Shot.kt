@@ -29,28 +29,20 @@ data class Shot(
     val faceImprove: String = "detailed face, beautiful eyes",
 
     // 质量控制，常量
-    val quality: String = "masterpiece, best quality, amazing quality, high detail, ultra-detailed, very awa, newest, absurdres, very aesthetic, highres, embedding:Stable_Yogis_General_Positives_V1, embedding:Stable_Yogis_Anatomy_Positives_V1, embedding:Stable_Yogis_Realism_Positives_V1",
+    val quality: String = "realistic, photorealistic, subsurface scattering",
 
     // 风格锚定，常量
     val style: String = "depth of field, sharp focus, flawless skin, smooth skin, porcelain skin, realistic, photorealistic",
 ) {
     val positive: String
         get() {
-            val prompt = listOf(profile, body, scene, pose, faceOverlay, framing, lighting, quality, style)
-            return prompt.filter(String::isNotBlank).joinToString(", ") { it.replace(Regex("//.+"), "") }
+            val prompt = listOf(quality, profile, faceOverlay, body, scene, pose, lighting, framing)
+            return prompt.filter(String::isNotBlank).joinToString("\n\n") { it.replace(Regex("//.+"), "") }
         }
 
     val faceFix: String
         get() {
-            val prompt = listOf(
-                "embedding:Stable_Yogis_General_Negatives_V1-neg, embedding:Stable_Yogis_Anatomy_Negatives_V1-neg, embedding:Stable_Yogis_Realism_Negatives_V1-neg",
-                quality,
-                style,
-                faceImprove,
-                profile,
-                faceOverlay,
-                lighting,
-            )
-            return prompt.filter(String::isNotBlank).joinToString(", ") { it.replace(Regex("//.+"), "") }
+            val prompt = listOf(quality, faceImprove, profile, faceOverlay, lighting)
+            return prompt.filter(String::isNotBlank).joinToString("\n\n") { it.replace(Regex("//.+"), "") }
         }
 }
