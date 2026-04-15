@@ -1,6 +1,7 @@
 package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
+import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Sampling
 import top.fallingangel.dreamer.line.ModelPort
@@ -30,7 +31,7 @@ class SamplingDiscreteNode(id: Int) : ComfyNode(id), ProducesModel {
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf(
-                "sampling" to JsonPrimitive(sampling.value),
+                "sampling" to JsonPrimitive(sampling),
                 "zsnr" to JsonPrimitive(zsnr),
                 "model" to model.toConnection(),
             ),

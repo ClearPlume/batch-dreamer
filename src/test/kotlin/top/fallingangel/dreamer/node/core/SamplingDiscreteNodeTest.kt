@@ -14,7 +14,7 @@ class SamplingDiscreteNodeTest {
         val workflow = workflow {
             checkpoint(Checkpoint.miaomiaoHarem_v195)
             discrete {
-                sampling = Sampling.EPS
+                sampling = Sampling.eps
                 zsnr = false
             }
         }

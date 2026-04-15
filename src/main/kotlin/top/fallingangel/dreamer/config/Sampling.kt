@@ -1,10 +1,10 @@
 package top.fallingangel.dreamer.config
 
-@Suppress("unused")
-enum class Sampling(val value: String) {
-    EPS("eps"),
-    VPred("v_prediction"),
-    LCM("lcm"),
-    X0("x0"),
-    ImaToIma("img_to_img"),
+@Suppress("unused", "EnumEntryName")
+enum class Sampling {
+    eps,
+    v_prediction,
+    lcm,
+    x0,
+    img_to_img,
 }
