@@ -2,6 +2,7 @@ package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonPrimitive
+import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Sampler
 import top.fallingangel.dreamer.config.Scheduler
@@ -55,7 +56,7 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
                 "seed" to JsonPrimitive(seed),
                 "steps" to JsonPrimitive(steps),
                 "cfg" to JsonPrimitive(cfg),
-                "sampler_name" to JsonPrimitive(sampler.value),
+                "sampler_name" to JsonPrimitive(sampler),
                 "scheduler" to JsonPrimitive(scheduler.value),
                 "denoise" to JsonPrimitive(denoise),
                 "model" to model.toConnection(),

@@ -52,7 +52,7 @@ class KSamplerNodeTest {
                 this.seed = seed
                 steps = 30
                 cfg = 5.0
-                sampler = Sampler.EulerAncestral
+                sampler = Sampler.euler_ancestral
                 scheduler = Scheduler.Karras
                 denoise = 1.0
             }
