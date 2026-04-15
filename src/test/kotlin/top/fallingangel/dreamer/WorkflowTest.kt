@@ -110,7 +110,7 @@ class WorkflowTest {
                 steps = 30
                 cfg = 5.0
                 sampler = Sampler.euler_ancestral
-                scheduler = Scheduler.Karras
+                scheduler = Scheduler.karras
                 denoise = 1.0
             }
 

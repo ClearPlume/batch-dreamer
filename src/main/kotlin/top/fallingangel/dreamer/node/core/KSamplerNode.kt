@@ -57,7 +57,7 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
                 "steps" to JsonPrimitive(steps),
                 "cfg" to JsonPrimitive(cfg),
                 "sampler_name" to JsonPrimitive(sampler),
-                "scheduler" to JsonPrimitive(scheduler.value),
+                "scheduler" to JsonPrimitive(scheduler),
                 "denoise" to JsonPrimitive(denoise),
                 "model" to model.toConnection(),
                 "positive" to positive.toConnection(),
