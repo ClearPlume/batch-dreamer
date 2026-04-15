@@ -1,6 +1,7 @@
 package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
+import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Extension
 import top.fallingangel.dreamer.line.ImagePort
@@ -25,7 +26,7 @@ class ImageSaverNode(id: Int) : ComfyNode(id) {
         return NodeDescriptor(
             mapOf(
                 "filename" to JsonPrimitive(name),
-                "extension" to JsonPrimitive(extension.value),
+                "extension" to JsonPrimitive(extension),
                 "path" to JsonPrimitive(path),
                 "lossless_webp" to JsonPrimitive(true),
                 "quality_jpeg_or_webp" to JsonPrimitive(100),

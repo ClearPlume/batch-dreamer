@@ -24,7 +24,7 @@ class ImageSaverNodeTest {
             imageSaver {
                 name = "布偶熊"
                 path = "C:\\Users\\15203\\ComfyUI\\output\\20260219"
-                extension = Extension.PNG
+                extension = Extension.png
             }
         }
 

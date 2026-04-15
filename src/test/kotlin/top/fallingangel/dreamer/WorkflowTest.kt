@@ -121,7 +121,7 @@ class WorkflowTest {
             imageSaver {
                 name = "神里绫华"
                 path = "C:\\Users\\15203\\ComfyUI\\output"
-                extension = Extension.PNG
+                extension = Extension.png
             }
         }
 
