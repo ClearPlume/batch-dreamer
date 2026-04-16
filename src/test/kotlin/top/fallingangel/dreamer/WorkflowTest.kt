@@ -2,7 +2,6 @@ package top.fallingangel.dreamer
 
 import io.kotest.assertions.throwables.shouldThrowExactly
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -32,7 +31,7 @@ class WorkflowTest {
             }
         }
 
-        illegalState.message shouldContain "Ambiguous"
+        illegalState.message shouldBe "Ambiguous <class top.fallingangel.dreamer.line.ModelPort> port: 2 available, use explicit reference"
     }
 
     @Test
@@ -43,7 +42,7 @@ class WorkflowTest {
             }
         }
 
-        illegalState.message shouldContain "Model"
+        illegalState.message shouldBe "No available <class top.fallingangel.dreamer.line.ModelPort> port for 'model'"
     }
 
     @Test
