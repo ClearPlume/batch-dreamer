@@ -45,7 +45,7 @@ class KSamplerNodeTest {
                 height = 1536
             }
 
-            sampler {
+            ksampler {
                 this.positive = positive.conditioningPort
                 this.negative = negative.conditioningPort
 

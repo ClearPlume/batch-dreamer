@@ -102,7 +102,7 @@ class WorkflowTest {
                 height = 1536
             }
 
-            val sampler = sampler {
+            val ksampler = ksampler {
                 this.positive = positive.conditioningPort
                 this.negative = negative.conditioningPort
 
@@ -114,9 +114,7 @@ class WorkflowTest {
                 denoise = 1.0
             }
 
-            vaeDecode {
-                samples = sampler.latentPort
-            }
+            vaeDecode(ksampler.latentPort)
 
             imageSaver {
                 name = "神里绫华"

@@ -70,7 +70,7 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
     }
 }
 
-inline fun Workflow.sampler(block: KSamplerNode.() -> Unit): KSamplerNode {
+inline fun Workflow.ksampler(block: KSamplerNode.() -> Unit): KSamplerNode {
     val sampler = KSamplerNode(nextId).apply(block)
     register(sampler)
     return sampler
