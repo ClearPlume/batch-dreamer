@@ -41,6 +41,8 @@ inline fun Workflow.vaeDecode(block: VAEDecodeNode.() -> Unit): VAEDecodeNode {
     return vaeDecode
 }
 
-fun Workflow.vaeDecode(): VAEDecodeNode {
-    return vaeDecode {}
+fun Workflow.vaeDecode(samples: LatentPort): VAEDecodeNode {
+    return vaeDecode {
+        this.samples = samples
+    }
 }

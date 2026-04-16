@@ -13,12 +13,12 @@ class VAEDecodeNodeTest {
         val workflow = workflow {
             checkpoint(Checkpoint.miaomiaoHarem_v195)
 
-            emptyLatent {
+            val latent = emptyLatent {
                 width = 1024
                 height = 1536
             }
 
-            vaeDecode()
+            vaeDecode(latent.latentPort)
         }
 
         val expected = json.parseToJsonElement(
