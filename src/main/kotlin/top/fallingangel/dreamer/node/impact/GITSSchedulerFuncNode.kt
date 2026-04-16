@@ -20,7 +20,7 @@ class GITSSchedulerFuncNode(id: Int) : ComfyNode(id), ProducesSchedulerFunc {
     override fun produce(manager: PortManager) {
         manager.add(schedulerFuncPort)
     }
-    
+
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf(
@@ -33,12 +33,15 @@ class GITSSchedulerFuncNode(id: Int) : ComfyNode(id), ProducesSchedulerFunc {
     }
 }
 
-fun Workflow.gitsSchedulerFunx(coeff: Double = 1.2, denoise: Double = 1.0): GITSSchedulerFuncNode {
-    val gitsNode = GITSSchedulerFuncNode(nextId)
-
-    gitsNode.coeff = coeff
-    gitsNode.denoise = denoise
-
+inline fun Workflow.gitsSchedulerFunc(block: GITSSchedulerFuncNode.() -> Unit): GITSSchedulerFuncNode {
+    val gitsNode = GITSSchedulerFuncNode(nextId).apply(block)
     register(gitsNode)
     return gitsNode
+}
+
+fun Workflow.gitsSchedulerFunc(coeff: Double = 1.2, denoise: Double = 1.0): GITSSchedulerFuncNode {
+    return gitsSchedulerFunc {
+        this.coeff = coeff
+        this.denoise = denoise
+    }
 }

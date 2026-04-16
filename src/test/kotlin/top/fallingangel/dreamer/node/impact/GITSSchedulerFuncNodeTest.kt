@@ -9,7 +9,7 @@ class GITSSchedulerFuncNodeTest {
     @Test
     fun `produce correct json`() {
         val workflow = workflow {
-            gitsSchedulerFunx()
+            gitsSchedulerFunc()
         }
 
         val expected = json.parseToJsonElement(

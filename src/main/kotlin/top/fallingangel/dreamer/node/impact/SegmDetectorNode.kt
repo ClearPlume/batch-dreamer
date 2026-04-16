@@ -17,7 +17,7 @@ class SegmDetectorNode(id: Int) : ComfyNode(id), ProducesSegm {
     override fun produce(manager: PortManager) {
         manager.add(segmPort)
     }
-    
+
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf("model_name" to JsonPrimitive(segm.value)),
@@ -27,9 +27,12 @@ class SegmDetectorNode(id: Int) : ComfyNode(id), ProducesSegm {
     }
 }
 
-fun Workflow.segmDetector(segm: Segm): SegmDetectorNode {
-    val segmDetector = SegmDetectorNode(nextId)
-    segmDetector.segm = segm
+inline fun Workflow.segmDetector(block: SegmDetectorNode.() -> Unit): SegmDetectorNode {
+    val segmDetector = SegmDetectorNode(nextId).apply(block)
     register(segmDetector)
     return segmDetector
+}
+
+fun Workflow.segmDetector(segm: Segm): SegmDetectorNode {
+    return segmDetector { this.segm = segm }
 }

@@ -34,12 +34,15 @@ class SAMLoaderNode(id: Int) : ComfyNode(id), ProducesSam {
     }
 }
 
-fun Workflow.samLoader(sam: Sam, deviceMode: DeviceMode = DeviceMode.AUTO): SAMLoaderNode {
-    val samNode = SAMLoaderNode(nextId)
-
-    samNode.sam = sam
-    samNode.deviceMode = deviceMode
-
+inline fun Workflow.samLoader(block: SAMLoaderNode.() -> Unit): SAMLoaderNode {
+    val samNode = SAMLoaderNode(nextId).apply(block)
     register(samNode)
     return samNode
+}
+
+fun Workflow.samLoader(sam: Sam, deviceMode: DeviceMode = DeviceMode.AUTO): SAMLoaderNode {
+    return samLoader {
+        this.sam = sam
+        this.deviceMode = deviceMode
+    }
 }

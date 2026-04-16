@@ -17,7 +17,7 @@ class BBoxDetectorNode(id: Int) : ComfyNode(id), ProducesBBox {
     override fun produce(manager: PortManager) {
         manager.add(bboxPort)
     }
-    
+
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf("model_name" to JsonPrimitive(bbox.value)),
@@ -27,9 +27,12 @@ class BBoxDetectorNode(id: Int) : ComfyNode(id), ProducesBBox {
     }
 }
 
-fun Workflow.bboxDetector(bbox: BBox): BBoxDetectorNode {
-    val bboxDetector = BBoxDetectorNode(nextId)
-    bboxDetector.bbox = bbox
+inline fun Workflow.bboxDetector(block: BBoxDetectorNode.() -> Unit): BBoxDetectorNode {
+    val bboxDetector = BBoxDetectorNode(nextId).apply(block)
     register(bboxDetector)
     return bboxDetector
+}
+
+fun Workflow.bboxDetector(bbox: BBox): BBoxDetectorNode {
+    return bboxDetector { this.bbox = bbox }
 }
