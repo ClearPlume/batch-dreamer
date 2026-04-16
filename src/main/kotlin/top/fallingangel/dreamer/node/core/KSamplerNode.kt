@@ -30,7 +30,7 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
 
     lateinit var scheduler: Scheduler
 
-    var denoise by Delegates.notNull<Double>()
+    var denoise = 1.0
 
     override fun attach(manager: PortManager) {
         if (!::model.isInitialized) {
