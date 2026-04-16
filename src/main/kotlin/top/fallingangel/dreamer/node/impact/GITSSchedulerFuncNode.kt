@@ -4,6 +4,7 @@ package top.fallingangel.dreamer.node.impact
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
+import top.fallingangel.dreamer.line.PortManager
 import top.fallingangel.dreamer.line.ProducesSchedulerFunc
 import top.fallingangel.dreamer.line.SchedulerFuncPort
 import top.fallingangel.dreamer.node.core.ComfyNode
@@ -16,6 +17,10 @@ class GITSSchedulerFuncNode(id: Int) : ComfyNode(id), ProducesSchedulerFunc {
 
     var denoise = 1.0
 
+    override fun produce(manager: PortManager) {
+        manager.add(schedulerFuncPort)
+    }
+    
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf(

@@ -5,6 +5,7 @@ import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.DeviceMode
 import top.fallingangel.dreamer.config.Sam
+import top.fallingangel.dreamer.line.PortManager
 import top.fallingangel.dreamer.line.ProducesSam
 import top.fallingangel.dreamer.line.SamPort
 import top.fallingangel.dreamer.node.core.ComfyNode
@@ -16,6 +17,10 @@ class SAMLoaderNode(id: Int) : ComfyNode(id), ProducesSam {
     lateinit var sam: Sam
 
     var deviceMode = DeviceMode.AUTO
+
+    override fun produce(manager: PortManager) {
+        manager.add(samPort)
+    }
 
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(

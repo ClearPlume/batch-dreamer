@@ -3,6 +3,7 @@ package top.fallingangel.dreamer.node.impact
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Segm
+import top.fallingangel.dreamer.line.PortManager
 import top.fallingangel.dreamer.line.ProducesSegm
 import top.fallingangel.dreamer.line.SegmPort
 import top.fallingangel.dreamer.node.core.ComfyNode
@@ -13,6 +14,10 @@ class SegmDetectorNode(id: Int) : ComfyNode(id), ProducesSegm {
 
     lateinit var segm: Segm
 
+    override fun produce(manager: PortManager) {
+        manager.add(segmPort)
+    }
+    
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf("model_name" to JsonPrimitive(segm.value)),
