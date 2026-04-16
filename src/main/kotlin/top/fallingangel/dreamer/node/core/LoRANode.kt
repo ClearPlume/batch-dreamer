@@ -22,11 +22,11 @@ class LoRANode(id: Int) : ComfyNode(id), ProducesModel, ProducesClip {
 
     override fun attach(manager: PortManager) {
         if (!::model.isInitialized) {
-            model = manager.latest()
+            manager.bind(::model)
         }
 
         if (!::clip.isInitialized) {
-            clip = manager.latest()
+            manager.bind(::clip)
         }
     }
 

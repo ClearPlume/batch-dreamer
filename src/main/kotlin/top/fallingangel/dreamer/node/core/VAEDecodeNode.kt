@@ -12,10 +12,10 @@ class VAEDecodeNode(id: Int) : ComfyNode(id), ProducesImage {
 
     override fun attach(manager: PortManager) {
         if (!::samples.isInitialized) {
-            samples = manager.latest()
+            manager.bind(::samples)
         }
         if (!::vae.isInitialized) {
-            vae = manager.latest()
+            manager.bind(::vae)
         }
     }
 

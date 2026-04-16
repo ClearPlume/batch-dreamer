@@ -1,6 +1,7 @@
 package top.fallingangel.dreamer.line
 
 import kotlin.reflect.KClass
+import kotlin.reflect.KMutableProperty0
 
 class PortManager {
     private val ports = mutableMapOf<KClass<out Port>, MutableList<Port>>()
@@ -18,17 +19,23 @@ class PortManager {
         ports.getOrPut(type) { mutableListOf() }.add(port)
     }
 
-    inline fun <reified T : Port> latest(): T {
-        return latest(T::class)
+    inline fun <reified T : Port> bind(property: KMutableProperty0<T>, optional: Boolean = false) {
+        bind(T::class, property, optional)
     }
 
     @PublishedApi
-    internal fun <T> latest(type: KClass<out Port>): T {
-        val list = ports[type] ?: error("No available <$type> port")
+    internal fun <T> bind(type: KClass<out Port>, property: KMutableProperty0<T>, optional: Boolean) {
+        val list = ports[type] ?: run {
+            if (optional) {
+                return
+            } else {
+                error("No available <$type> port for '${property.name}'")
+            }
+        }
         if (list.size > 1) {
             error("Ambiguous <$type> port: ${list.size} available, use explicit reference")
         }
         @Suppress("UNCHECKED_CAST")
-        return list.last() as T
+        property.set(list.last() as T)
     }
 }

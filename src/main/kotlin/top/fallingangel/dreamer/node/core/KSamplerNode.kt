@@ -34,10 +34,10 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
 
     override fun attach(manager: PortManager) {
         if (!::model.isInitialized) {
-            model = manager.latest()
+            manager.bind(::model)
         }
         if (!::latentImage.isInitialized) {
-            latentImage = manager.latest()
+            manager.bind(::latentImage)
         }
     }
 

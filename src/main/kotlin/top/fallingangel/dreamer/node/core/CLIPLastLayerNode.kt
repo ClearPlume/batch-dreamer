@@ -16,7 +16,7 @@ class CLIPLastLayerNode(id: Int) : ComfyNode(id), ProducesClip {
 
     override fun attach(manager: PortManager) {
         if (!::clip.isInitialized) {
-            clip = manager.latest()
+            manager.bind(::clip)
         }
     }
 

@@ -16,7 +16,7 @@ class TextEncodeNode(id: Int) : ComfyNode(id), ProducesConditioning {
 
     override fun attach(manager: PortManager) {
         if (!::clip.isInitialized) {
-            clip = manager.latest()
+            manager.bind(::clip)
         }
     }
 

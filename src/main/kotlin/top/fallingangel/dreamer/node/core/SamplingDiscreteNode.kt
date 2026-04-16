@@ -20,7 +20,7 @@ class SamplingDiscreteNode(id: Int) : ComfyNode(id), ProducesModel {
 
     override fun attach(manager: PortManager) {
         if (!::model.isInitialized) {
-            model = manager.latest()
+            manager.bind(::model)
         }
     }
 
