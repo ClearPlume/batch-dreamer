@@ -19,9 +19,7 @@ class SamplingDiscreteNode(id: Int) : ComfyNode(id), ProducesModel {
     var zsnr by Delegates.notNull<Boolean>()
 
     override fun attach(manager: PortManager) {
-        if (!::model.isInitialized) {
-            manager.bind(::model)
-        }
+        manager.bind(::model)
     }
 
     override fun produce(manager: PortManager) {

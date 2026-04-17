@@ -15,9 +15,7 @@ class TextEncodeNode(id: Int) : ComfyNode(id), ProducesConditioning {
     lateinit var text: String
 
     override fun attach(manager: PortManager) {
-        if (!::clip.isInitialized) {
-            manager.bind(::clip)
-        }
+        manager.bind(::clip)
     }
 
     override fun produce(manager: PortManager) {

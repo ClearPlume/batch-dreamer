@@ -25,6 +25,10 @@ class PortManager {
 
     @PublishedApi
     internal fun <T> bind(type: KClass<out Port>, property: KMutableProperty0<T>, optional: Boolean) {
+        if (property.isInitialized()) {
+            return
+        }
+
         val list = ports[type] ?: run {
             if (optional) {
                 return
@@ -37,5 +41,14 @@ class PortManager {
         }
         @Suppress("UNCHECKED_CAST")
         property.set(list.last() as T)
+    }
+
+    private fun KMutableProperty0<*>.isInitialized(): Boolean {
+        return try {
+            get()
+            true
+        } catch (_: UninitializedPropertyAccessException) {
+            false
+        }
     }
 }

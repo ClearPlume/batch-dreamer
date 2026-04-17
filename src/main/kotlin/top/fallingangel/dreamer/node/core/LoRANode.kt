@@ -21,13 +21,8 @@ class LoRANode(id: Int) : ComfyNode(id), ProducesModel, ProducesClip {
     var strengthClip = 1.0
 
     override fun attach(manager: PortManager) {
-        if (!::model.isInitialized) {
-            manager.bind(::model)
-        }
-
-        if (!::clip.isInitialized) {
-            manager.bind(::clip)
-        }
+        manager.bind(::model)
+        manager.bind(::clip)
     }
 
     override fun produce(manager: PortManager) {

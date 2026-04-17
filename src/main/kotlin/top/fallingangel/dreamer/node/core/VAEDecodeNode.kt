@@ -11,12 +11,8 @@ class VAEDecodeNode(id: Int) : ComfyNode(id), ProducesImage {
     lateinit var vae: VAEPort
 
     override fun attach(manager: PortManager) {
-        if (!::samples.isInitialized) {
-            manager.bind(::samples)
-        }
-        if (!::vae.isInitialized) {
-            manager.bind(::vae)
-        }
+        manager.bind(::samples)
+        manager.bind(::vae)
     }
 
     override fun produce(manager: PortManager) {

@@ -33,12 +33,8 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
     var denoise = 1.0
 
     override fun attach(manager: PortManager) {
-        if (!::model.isInitialized) {
-            manager.bind(::model)
-        }
-        if (!::latentImage.isInitialized) {
-            manager.bind(::latentImage)
-        }
+        manager.bind(::model)
+        manager.bind(::latentImage)
     }
 
     override fun produce(manager: PortManager) {

@@ -15,9 +15,7 @@ class CLIPLastLayerNode(id: Int) : ComfyNode(id), ProducesClip {
     var stopAtClipLayer by Delegates.notNull<Int>()
 
     override fun attach(manager: PortManager) {
-        if (!::clip.isInitialized) {
-            manager.bind(::clip)
-        }
+        manager.bind(::clip)
     }
 
     override fun produce(manager: PortManager) {

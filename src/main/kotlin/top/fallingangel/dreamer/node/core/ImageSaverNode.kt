@@ -17,9 +17,7 @@ class ImageSaverNode(id: Int) : ComfyNode(id) {
     lateinit var path: String
 
     override fun attach(manager: PortManager) {
-        if (!::images.isInitialized) {
-            manager.bind(::images)
-        }
+        manager.bind(::images)
     }
 
     override fun describe(): NodeDescriptor {
