@@ -10,7 +10,7 @@ import kotlin.random.Random
 import kotlin.random.nextULong
 import kotlin.test.Test
 
-class FaceDetailerNodeTest {
+class RegionDetailerNodeTest {
     @Test
     fun `produce correct json`() {
         val seed = Random.nextULong()
@@ -45,7 +45,7 @@ class FaceDetailerNodeTest {
 
             samLoader(Sam.sam_vit_b_01ec64)
 
-            faceDetailer {
+            regionDetailer {
                 this.seed = seed
                 sampler = Sampler.euler_ancestral
                 scheduler = Scheduler.karras

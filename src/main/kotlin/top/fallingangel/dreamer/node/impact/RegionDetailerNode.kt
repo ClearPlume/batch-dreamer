@@ -14,7 +14,7 @@ import kotlin.properties.Delegates
 annotation class FaceDetailerDsl
 
 @FaceDetailerDsl
-class FaceDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
+class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
     @FaceDetailerDsl
     class BBoxConfig {
         var threshold = 0.5
@@ -233,8 +233,8 @@ class FaceDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
     }
 }
 
-inline fun Workflow.faceDetailer(block: FaceDetailerNode.() -> Unit): FaceDetailerNode {
-    val faceDetailerNode = FaceDetailerNode(nextId).apply(block)
-    register(faceDetailerNode)
-    return faceDetailerNode
+inline fun Workflow.regionDetailer(block: RegionDetailerNode.() -> Unit): RegionDetailerNode {
+    val regionDetailerNode = RegionDetailerNode(nextId).apply(block)
+    register(regionDetailerNode)
+    return regionDetailerNode
 }
