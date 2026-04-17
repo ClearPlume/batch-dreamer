@@ -6,12 +6,13 @@ import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Sampler
 import top.fallingangel.dreamer.config.Scheduler
-import top.fallingangel.dreamer.line.*
+import top.fallingangel.dreamer.line.ConditioningPort
+import top.fallingangel.dreamer.line.LatentPort
+import top.fallingangel.dreamer.line.ModelPort
+import top.fallingangel.dreamer.line.PortManager
 import kotlin.properties.Delegates
 
-class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
-    override val latentPort = LatentPort(this, 0)
-
+class KSamplerNode(id: Int) : ComfyNode(id) {
     lateinit var model: ModelPort
 
     lateinit var positive: ConditioningPort
@@ -32,13 +33,11 @@ class KSamplerNode(id: Int) : ComfyNode(id), ProducesLatent {
 
     var denoise = 1.0
 
+    val latentPort = output(LatentPort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::model)
         manager.bind(::latentImage)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(latentPort)
     }
 
     @OptIn(ExperimentalSerializationApi::class)

@@ -6,17 +6,8 @@ import kotlin.reflect.KMutableProperty0
 class PortManager {
     private val ports = mutableMapOf<KClass<out Port>, MutableList<Port>>()
 
-    inline fun <reified T : Port> add(port: T) {
-        add(T::class, port)
-    }
-
-    @PublishedApi
-    internal fun add(type: KClass<out Port>, port: Port) {
-        require(type.isInstance(port)) {
-            "Port type mismatch: expected <${type.simpleName}>, got <${port::class.simpleName}>"
-        }
-
-        ports.getOrPut(type) { mutableListOf() }.add(port)
+    fun add(port: Port) {
+        ports.getOrPut(port::class) { mutableListOf() }.add(port)
     }
 
     inline fun <reified T : Port> bind(property: KMutableProperty0<T>, optional: Boolean = false) {

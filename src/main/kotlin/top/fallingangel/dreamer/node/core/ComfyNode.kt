@@ -3,18 +3,27 @@ package top.fallingangel.dreamer.node.core
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import top.fallingangel.dreamer.line.Port
 import top.fallingangel.dreamer.line.PortManager
 
 abstract class ComfyNode(val id: Int) {
+    private val outputPorts = mutableListOf<Port>()
+
+    protected fun <P : Port> output(port: P): P {
+        return port.also { outputPorts.add(it) }
+    }
+
     /**
      * 将自身连接在特定端口上
      */
     open fun attach(manager: PortManager) {}
 
     /**
-     * 创建端口
+     * 收集端口
      */
-    open fun produce(manager: PortManager) {}
+    fun produce(manager: PortManager) {
+        outputPorts.forEach(manager::add)
+    }
 
     /**
      * 属性组装为ComfyApi的结构

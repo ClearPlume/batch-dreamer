@@ -14,7 +14,7 @@ import kotlin.properties.Delegates
 annotation class RegionDetailerDsl
 
 @RegionDetailerDsl
-class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
+class RegionDetailerNode(id: Int) : ComfyNode(id) {
     @RegionDetailerDsl
     class BBoxConfig {
         var threshold = 0.5
@@ -31,16 +31,6 @@ class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
         var maskHintThreshold = 0.7
         var maskHintUseNegative = NegativeHintSource.False
     }
-
-    override val imagePort = ImagePort(this, 0)
-
-    val croppedRefinedPort = ImagePort(this, 1)
-
-    val croppedEnhancedAlphaPort = ImagePort(this, 2)
-
-    override val maskPort = MaskPort(this, 3)
-
-    val cnetImagesPort = ImagePort(this, 5)
 
     lateinit var image: ImagePort
 
@@ -105,6 +95,16 @@ class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
 
     var useTiledDecode = false
 
+    val imagePort = output(ImagePort(this, 0))
+
+    val croppedRefinedPort = ImagePort(this, 1)
+
+    val croppedEnhancedAlphaPort = ImagePort(this, 2)
+
+    val maskPort = output(MaskPort(this, 3))
+
+    val cnetImagesPort = ImagePort(this, 5)
+
     fun bboxConfig(block: BBoxConfig.() -> Unit) {
         check(!bboxConfigCalled) { "`bboxConfig {}` can only be called once" }
         _bboxConfig = BBoxConfig().apply(block)
@@ -130,14 +130,6 @@ class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
             bind(::segm, true)
             bind(::schedulerFunc, true)
         }
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(imagePort)
-        manager.add(croppedRefinedPort)
-        manager.add(croppedEnhancedAlphaPort)
-        manager.add(maskPort)
-        manager.add(cnetImagesPort)
     }
 
     @OptIn(ExperimentalSerializationApi::class)

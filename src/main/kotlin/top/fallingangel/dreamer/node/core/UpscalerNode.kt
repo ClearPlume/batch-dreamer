@@ -6,9 +6,9 @@ import top.fallingangel.dreamer.config.Upscaler
 import top.fallingangel.dreamer.line.UpscalerPort
 
 class UpscalerNode(id: Int) : ComfyNode(id) {
-    val upscalerPort = UpscalerPort(this, 0)
-
     lateinit var upscaler: Upscaler
+
+    val upscalerPort = UpscalerPort(this, 0)
 
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(

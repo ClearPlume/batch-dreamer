@@ -3,22 +3,16 @@ package top.fallingangel.dreamer.node.core
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.line.LatentPort
-import top.fallingangel.dreamer.line.PortManager
-import top.fallingangel.dreamer.line.ProducesLatent
 import kotlin.properties.Delegates
 
-class EmptyLatentNode(id: Int) : ComfyNode(id), ProducesLatent {
-    override val latentPort = LatentPort(this, 0)
-
+class EmptyLatentNode(id: Int) : ComfyNode(id) {
     var width by Delegates.notNull<Int>()
 
     var height by Delegates.notNull<Int>()
 
     var batchSize = 1
 
-    override fun produce(manager: PortManager) {
-        manager.add(latentPort)
-    }
+    val latentPort = output(LatentPort(this, 0))
 
     override fun describe(): NodeDescriptor {
         require(width > 0) { "width must be a positive number, got <$width>" }

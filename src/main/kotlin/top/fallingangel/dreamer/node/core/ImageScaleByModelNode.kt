@@ -7,18 +7,14 @@ import top.fallingangel.dreamer.line.PortManager
 import top.fallingangel.dreamer.line.UpscalerPort
 
 class ImageScaleByModelNode(id: Int) : ComfyNode(id) {
-    val imagePort = ImagePort(this, 0)
-
     lateinit var upscaler: UpscalerPort
 
     lateinit var image: ImagePort
 
+    val imagePort = output(ImagePort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::image)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(imagePort)
     }
 
     override fun describe(): NodeDescriptor {

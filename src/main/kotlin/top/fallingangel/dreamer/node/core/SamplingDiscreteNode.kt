@@ -6,24 +6,19 @@ import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Sampling
 import top.fallingangel.dreamer.line.ModelPort
 import top.fallingangel.dreamer.line.PortManager
-import top.fallingangel.dreamer.line.ProducesModel
 import kotlin.properties.Delegates
 
-class SamplingDiscreteNode(id: Int) : ComfyNode(id), ProducesModel {
-    override val modelPort = ModelPort(this, 0)
-
+class SamplingDiscreteNode(id: Int) : ComfyNode(id) {
     lateinit var model: ModelPort
 
     lateinit var sampling: Sampling
 
     var zsnr by Delegates.notNull<Boolean>()
 
+    val modelPort = output(ModelPort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::model)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(modelPort)
     }
 
     override fun describe(): NodeDescriptor {

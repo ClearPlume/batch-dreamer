@@ -3,13 +3,11 @@ package top.fallingangel.dreamer.node.core
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.LoRA
-import top.fallingangel.dreamer.line.*
+import top.fallingangel.dreamer.line.ClipPort
+import top.fallingangel.dreamer.line.ModelPort
+import top.fallingangel.dreamer.line.PortManager
 
-class LoRANode(id: Int) : ComfyNode(id), ProducesModel, ProducesClip {
-    override val modelPort = ModelPort(this, 0)
-
-    override val clipPort = ClipPort(this, 1)
-
+class LoRANode(id: Int) : ComfyNode(id) {
     lateinit var model: ModelPort
 
     lateinit var clip: ClipPort
@@ -20,14 +18,13 @@ class LoRANode(id: Int) : ComfyNode(id), ProducesModel, ProducesClip {
 
     var strengthClip = 1.0
 
+    val modelPort = output(ModelPort(this, 0))
+
+    val clipPort = output(ClipPort(this, 1))
+
     override fun attach(manager: PortManager) {
         manager.bind(::model)
         manager.bind(::clip)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(modelPort)
-        manager.add(clipPort)
     }
 
     override fun describe(): NodeDescriptor {

@@ -4,22 +4,17 @@ import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.line.ClipPort
 import top.fallingangel.dreamer.line.PortManager
-import top.fallingangel.dreamer.line.ProducesClip
 import kotlin.properties.Delegates
 
-class CLIPLastLayerNode(id: Int) : ComfyNode(id), ProducesClip {
-    override val clipPort = ClipPort(this, 0)
-
+class CLIPLastLayerNode(id: Int) : ComfyNode(id) {
     lateinit var clip: ClipPort
 
     var stopAtClipLayer by Delegates.notNull<Int>()
 
+    val clipPort = output(ClipPort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::clip)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(clipPort)
     }
 
     override fun describe(): NodeDescriptor {

@@ -5,21 +5,16 @@ import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.line.ClipPort
 import top.fallingangel.dreamer.line.ConditioningPort
 import top.fallingangel.dreamer.line.PortManager
-import top.fallingangel.dreamer.line.ProducesConditioning
 
-class TextEncodeNode(id: Int) : ComfyNode(id), ProducesConditioning {
-    override val conditioningPort = ConditioningPort(this, 0)
-
+class TextEncodeNode(id: Int) : ComfyNode(id) {
     lateinit var clip: ClipPort
 
     lateinit var text: String
 
+    val conditioningPort = output(ConditioningPort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::clip)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(conditioningPort)
     }
 
     override fun describe(): NodeDescriptor {

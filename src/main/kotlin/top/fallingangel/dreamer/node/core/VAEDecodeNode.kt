@@ -1,22 +1,21 @@
 package top.fallingangel.dreamer.node.core
 
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.line.*
+import top.fallingangel.dreamer.line.ImagePort
+import top.fallingangel.dreamer.line.LatentPort
+import top.fallingangel.dreamer.line.PortManager
+import top.fallingangel.dreamer.line.VAEPort
 
-class VAEDecodeNode(id: Int) : ComfyNode(id), ProducesImage {
-    override val imagePort = ImagePort(this, 0)
-
+class VAEDecodeNode(id: Int) : ComfyNode(id) {
     lateinit var samples: LatentPort
 
     lateinit var vae: VAEPort
 
+    val imagePort = output(ImagePort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::samples)
         manager.bind(::vae)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(imagePort)
     }
 
     override fun describe(): NodeDescriptor {

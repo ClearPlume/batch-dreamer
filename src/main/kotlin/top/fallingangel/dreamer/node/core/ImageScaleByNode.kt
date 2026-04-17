@@ -6,23 +6,18 @@ import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.UpscaleMethod
 import top.fallingangel.dreamer.line.ImagePort
 import top.fallingangel.dreamer.line.PortManager
-import top.fallingangel.dreamer.line.ProducesImage
 
-class ImageScaleByNode(id: Int) : ComfyNode(id), ProducesImage {
-    override val imagePort = ImagePort(this, 0)
-
+class ImageScaleByNode(id: Int) : ComfyNode(id) {
     lateinit var image: ImagePort
 
     var method = UpscaleMethod.`nearest-exact`
 
     var scale = 1.0
 
+    val imagePort = output(ImagePort(this, 0))
+
     override fun attach(manager: PortManager) {
         manager.bind(::image)
-    }
-
-    override fun produce(manager: PortManager) {
-        manager.add(imagePort)
     }
 
     override fun describe(): NodeDescriptor {
