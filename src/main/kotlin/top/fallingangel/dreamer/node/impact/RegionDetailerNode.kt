@@ -4,10 +4,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.GuideSizeBasis
-import top.fallingangel.dreamer.config.SamHintPattern
-import top.fallingangel.dreamer.config.Sampler
-import top.fallingangel.dreamer.config.Scheduler
+import top.fallingangel.dreamer.config.*
 import top.fallingangel.dreamer.line.*
 import top.fallingangel.dreamer.node.core.ComfyNode
 import top.fallingangel.dreamer.node.core.NodeDescriptor
@@ -32,7 +29,7 @@ class FaceDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
         var threshold = 0.93
         var bboxExpansion = 0
         var maskHintThreshold = 0.7
-        var maskHintUseNegative = false
+        var maskHintUseNegative = NegativeHintSource.False
     }
 
     override val imagePort = ImagePort(this, 0)

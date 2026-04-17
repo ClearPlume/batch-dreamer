@@ -65,7 +65,7 @@ class FaceDetailerNodeTest {
                     threshold = 0.9
                     bboxExpansion = 10
                     maskHintThreshold = 0.5
-                    maskHintUseNegative = false
+                    maskHintUseNegative = NegativeHintSource.False
                 }
             }
         }
@@ -251,7 +251,7 @@ class FaceDetailerNodeTest {
                         "sam_threshold": 0.9,
                         "sam_bbox_expansion": 10,
                         "sam_mask_hint_threshold": 0.5,
-                        "sam_mask_hint_use_negative": false,
+                        "sam_mask_hint_use_negative": "False",
                         "drop_size": 10,
                         "wildcard": "",
                         "cycle": 1,
