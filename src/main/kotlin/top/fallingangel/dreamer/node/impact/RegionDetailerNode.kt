@@ -11,18 +11,18 @@ import top.fallingangel.dreamer.node.core.NodeDescriptor
 import kotlin.properties.Delegates
 
 @DslMarker
-annotation class FaceDetailerDsl
+annotation class RegionDetailerDsl
 
-@FaceDetailerDsl
+@RegionDetailerDsl
 class RegionDetailerNode(id: Int) : ComfyNode(id), ProducesImage, ProducesMask {
-    @FaceDetailerDsl
+    @RegionDetailerDsl
     class BBoxConfig {
         var threshold = 0.5
         var dilation = 10
         var cropFactor = 3.0
     }
 
-    @FaceDetailerDsl
+    @RegionDetailerDsl
     class SamConfig {
         var hintPattern = SamHintPattern.`center-1`
         var dilation = 0
