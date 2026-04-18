@@ -79,7 +79,8 @@ class RegionDetailerNode(id: Int) : ComfyNode(id) {
     private var _bboxConfig = BBoxConfig()
     private var bboxConfigCalled = false
 
-    private lateinit var _samConfig: SamConfig
+    private var _samConfig = SamConfig()
+    private var samConfigCalled = false
 
     var dropSize = 10
 
@@ -112,11 +113,9 @@ class RegionDetailerNode(id: Int) : ComfyNode(id) {
     }
 
     fun samConfig(block: SamConfig.() -> Unit) {
-        if (::_samConfig.isInitialized) {
-            error("samConfig already set")
-        } else {
-            _samConfig = SamConfig().apply(block)
-        }
+        check(!samConfigCalled) { "`samConfig {}` can only be called once" }
+        _samConfig = SamConfig().apply(block)
+        samConfigCalled = true
     }
 
     override fun attach(manager: PortManager) {
@@ -146,23 +145,21 @@ class RegionDetailerNode(id: Int) : ComfyNode(id) {
         require(_bboxConfig.dilation in -512..512) { "bboxDilation must between -512 and 512, got <${_bboxConfig.dilation}>" }
         require(_bboxConfig.cropFactor in 1.0..10.0) { "bboxCropFactor must between 1 and 10, got <${_bboxConfig.cropFactor}>" }
 
-        if (::_samConfig.isInitialized) {
-            if (::segm.isInitialized) {
-                require(_samConfig.hintPattern in SamHintPattern.maskPatterns) {
-                    "segm detector provides mask, should use mask-based hintPattern, got <${_samConfig.hintPattern}>"
-                }
-            } else {
-                require(_samConfig.hintPattern in SamHintPattern.bboxPatterns) {
-                    "no segm detector configured, but got mask-based hintPattern <${_samConfig.hintPattern}>. " +
-                            "Either configure a segm detector or use a geometric hintPattern"
-                }
+        if (::segm.isInitialized) {
+            require(_samConfig.hintPattern in SamHintPattern.maskPatterns) {
+                "segm detector provides mask, should use mask-based hintPattern, got <${_samConfig.hintPattern}>"
             }
-
-            require(_samConfig.dilation in -512..512) { "samDilation must between -512 and 512, got <${_samConfig.dilation}>" }
-            require(_samConfig.threshold in 0.0..1.0) { "samThreshold must between 0 and 1.0, got <${_samConfig.threshold}>" }
-            require(_samConfig.bboxExpansion in 0..1000) { "samBBoxExpansion must between 0 and 1000, got <${_samConfig.bboxExpansion}>" }
-            require(_samConfig.maskHintThreshold in 0.0..1.0) { "samMaskHintThreshold must between 0 and 1.0, got <${_samConfig.maskHintThreshold}>" }
+        } else {
+            require(_samConfig.hintPattern in SamHintPattern.bboxPatterns) {
+                "no segm detector configured, but got mask-based hintPattern <${_samConfig.hintPattern}>. " +
+                        "Either configure a segm detector or use a geometric hintPattern"
+            }
         }
+
+        require(_samConfig.dilation in -512..512) { "samDilation must between -512 and 512, got <${_samConfig.dilation}>" }
+        require(_samConfig.threshold in 0.0..1.0) { "samThreshold must between 0 and 1.0, got <${_samConfig.threshold}>" }
+        require(_samConfig.bboxExpansion in 0..1000) { "samBBoxExpansion must between 0 and 1000, got <${_samConfig.bboxExpansion}>" }
+        require(_samConfig.maskHintThreshold in 0.0..1.0) { "samMaskHintThreshold must between 0 and 1.0, got <${_samConfig.maskHintThreshold}>" }
 
         require(dropSize in 1..16384) { "dropSize must between 1 and 16384, got <$dropSize>" }
         require(cycle in 1..10) { "cycle must between 1 and 10, got <$cycle>" }
