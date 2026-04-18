@@ -19,7 +19,7 @@ class KSamplerNode(id: Int) : ComfyNode(id) {
 
     lateinit var negative: ConditioningPort
 
-    lateinit var latentImage: LatentPort
+    lateinit var latent: LatentPort
 
     var seed by Delegates.notNull<ULong>()
 
@@ -37,7 +37,7 @@ class KSamplerNode(id: Int) : ComfyNode(id) {
 
     override fun attach(manager: PortManager) {
         manager.bind(::model)
-        manager.bind(::latentImage)
+        manager.bind(::latent)
     }
 
     @OptIn(ExperimentalSerializationApi::class)
@@ -57,7 +57,7 @@ class KSamplerNode(id: Int) : ComfyNode(id) {
                 "model" to model.toConnection(),
                 "positive" to positive.toConnection(),
                 "negative" to negative.toConnection(),
-                "latent_image" to latentImage.toConnection(),
+                "latent_image" to latent.toConnection(),
             ),
             "KSampler",
             "KSampler",
