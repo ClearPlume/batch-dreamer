@@ -21,7 +21,7 @@ class VAEEncodeNode(id: Int) : ComfyNode(id) {
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf(
-                "samples" to pixels.toConnection(),
+                "pixels" to pixels.toConnection(),
                 "vae" to vae.toConnection(),
             ),
             "VAEEncode",

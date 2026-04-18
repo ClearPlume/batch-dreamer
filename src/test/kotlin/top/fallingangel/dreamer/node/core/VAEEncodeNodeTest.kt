@@ -64,7 +64,7 @@ class VAEEncodeNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "samples": [
+                        "pixels": [
                             "3",
                             0
                         ],
