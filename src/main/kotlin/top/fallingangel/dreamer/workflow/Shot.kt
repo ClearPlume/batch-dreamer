@@ -28,6 +28,9 @@ data class Shot(
     // 面部增强，仅脸部修复阶段，常量
     val faceImprove: String = "detailed face, beautiful eyes",
 
+    // 手部增强，仅手修复阶段，常量
+    val handImprove: String = "perfect hands, delicate fingers",
+
     // 质量控制，常量
     val quality: String = "realistic, photorealistic, subsurface scattering",
 
@@ -43,6 +46,12 @@ data class Shot(
     val faceFix: String
         get() {
             val prompt = listOf(quality, faceImprove, profile, faceOverlay, lighting)
+            return prompt.filter(String::isNotBlank).joinToString("\n\n") { it.replace(Regex("//.+"), "") }
+        }
+
+    val handFix: String
+        get() {
+            val prompt = listOf(quality, handImprove, lighting)
             return prompt.filter(String::isNotBlank).joinToString("\n\n") { it.replace(Regex("//.+"), "") }
         }
 }
