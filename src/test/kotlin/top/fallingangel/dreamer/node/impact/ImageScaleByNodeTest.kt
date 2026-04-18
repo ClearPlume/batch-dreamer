@@ -72,6 +72,10 @@ class ImageScaleByNodeTest {
                 },
                 "4": {
                     "inputs": {
+                        "image": [
+                            "3",
+                            0
+                        ],
                         "upscale_method": "lanczos",
                         "scale_by": 2.0
                     },

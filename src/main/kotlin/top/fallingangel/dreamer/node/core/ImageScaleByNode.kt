@@ -23,6 +23,7 @@ class ImageScaleByNode(id: Int) : ComfyNode(id) {
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
             mapOf(
+                "image" to image.toConnection(),
                 "upscale_method" to JsonPrimitive(method),
                 "scale_by" to JsonPrimitive(scale),
             ),
