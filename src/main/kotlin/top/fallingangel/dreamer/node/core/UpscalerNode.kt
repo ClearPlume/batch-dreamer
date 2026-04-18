@@ -1,6 +1,6 @@
 package top.fallingangel.dreamer.node.core
 
-import top.fallingangel.dreamer.JsonPrimitive
+import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.Upscaler
 import top.fallingangel.dreamer.line.UpscalerPort
@@ -12,7 +12,7 @@ class UpscalerNode(id: Int) : ComfyNode(id) {
 
     override fun describe(): NodeDescriptor {
         return NodeDescriptor(
-            mapOf("model_name" to JsonPrimitive(upscaler)),
+            mapOf("model_name" to JsonPrimitive(upscaler.value)),
             "UpscaleModelLoader",
             "Load Upscale Model",
         )

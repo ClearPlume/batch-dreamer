@@ -69,7 +69,7 @@ class ImageScaleByModelNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp"
+                        "model_name": "4x-UltraSharp.pth"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {
@@ -155,7 +155,7 @@ class ImageScaleByModelNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp"
+                        "model_name": "4x-UltraSharp.pth"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {

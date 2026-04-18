@@ -19,7 +19,7 @@ class UpscalerNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp"
+                        "model_name": "4x-UltraSharp.pth"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {
