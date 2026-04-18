@@ -42,3 +42,12 @@ fun Workflow.imageScaleByModel(model: Upscaler): ImageScaleByModelNode {
         this.upscaler = upscaler.upscalerPort
     }
 }
+
+fun Workflow.imageScaleByModel(model: Upscaler, image: ImagePort): ImageScaleByModelNode {
+    val upscaler = upscaler(model)
+
+    return imageScaleByModel {
+        this.upscaler = upscaler.upscalerPort
+        this.image = image
+    }
+}
