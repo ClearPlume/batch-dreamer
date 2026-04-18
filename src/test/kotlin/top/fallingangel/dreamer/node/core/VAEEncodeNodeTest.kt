@@ -73,9 +73,9 @@ class VAEEncodeNodeTest {
                             2
                         ]
                     },
-                    "class_type": "VAEDecode",
+                    "class_type": "VAEEncode",
                     "_meta": {
-                        "title": "VAE Decode"
+                        "title": "VAE Encode"
                     }
                 }
             }

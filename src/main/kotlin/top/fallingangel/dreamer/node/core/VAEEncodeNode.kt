@@ -24,8 +24,8 @@ class VAEEncodeNode(id: Int) : ComfyNode(id) {
                 "samples" to pixels.toConnection(),
                 "vae" to vae.toConnection(),
             ),
-            "VAEDecode",
-            "VAE Decode",
+            "VAEEncode",
+            "VAE Encode",
         )
     }
 }
