@@ -23,7 +23,7 @@ data class Shot(
     val framing: String = "",
 
     // 可选负面
-    val negative: String = "",
+    val customNegative: String = "",
 
     // 面部增强，仅脸部修复阶段，常量
     val faceImprove: String = "detailed face, beautiful eyes",
@@ -32,15 +32,28 @@ data class Shot(
     val handImprove: String = "perfect hands, delicate fingers",
 
     // 质量控制，常量
-    val quality: String = "realistic, photorealistic, subsurface scattering",
-
-    // 风格锚定，常量
-    val style: String = "depth of field, sharp focus, flawless skin, smooth skin, porcelain skin, realistic, photorealistic",
+    val quality: String = """
+        embedding:Stable_Yogis_General_Positives_V1
+        embedding:Stable_Yogis_Anatomy_Positives_V1
+        embedding:Stable_Yogis_Realism_Positives_V1
+        embedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field
+    """.trimIndent(),
 ) {
     val positive: String
         get() {
             val prompt = listOf(quality, profile, faceOverlay, body, scene, pose, lighting, framing)
             return prompt.filter(String::isNotBlank).joinToString("\n\n") { it.replace(Regex("//.+"), "") }
+        }
+
+    val negative: String
+        get() {
+            val base = """
+                embedding:Stable_Yogis_General_Negatives_V1-neg
+                embedding:Stable_Yogis_Anatomy_Negatives_V1-neg
+                embedding:Stable_Yogis_Realism_Negatives_V1-neg
+                embedding:lazyneg, embedding:lazyhand, embedding:lazywet
+            """.trimIndent()
+            return base + "\n\n" + customNegative
         }
 
     val faceFix: String
