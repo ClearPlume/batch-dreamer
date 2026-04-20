@@ -1,6 +1,6 @@
 package top.fallingangel.dreamer.config
 
-@Suppress("EnumEntryName")
+@Suppress("EnumEntryName", "unused")
 enum class Sampler {
     euler,
     euler_ancestral,
