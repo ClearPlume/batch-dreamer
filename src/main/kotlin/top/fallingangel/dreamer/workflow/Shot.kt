@@ -36,7 +36,7 @@ data class Shot(
         embedding:Stable_Yogis_General_Positives_V1
         embedding:Stable_Yogis_Anatomy_Positives_V1
         embedding:Stable_Yogis_Realism_Positives_V1
-        embedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field
+        realistic, photorealistic, subsurface scattering, sharp focus, depth of field
     """.trimIndent(),
 ) {
     val positive: String
@@ -51,7 +51,6 @@ data class Shot(
                 embedding:Stable_Yogis_General_Negatives_V1-neg
                 embedding:Stable_Yogis_Anatomy_Negatives_V1-neg
                 embedding:Stable_Yogis_Realism_Negatives_V1-neg
-                embedding:lazyneg, embedding:lazyhand, embedding:lazywet
             """.trimIndent()
             return base + "\n\n" + customNegative
         }

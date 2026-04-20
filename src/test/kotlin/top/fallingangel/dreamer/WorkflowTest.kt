@@ -151,7 +151,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nembedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
+                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
                         "clip": [
                             "2",
                             0
@@ -164,7 +164,7 @@ class WorkflowTest {
                 },
                 "4": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\nembedding:lazyneg, embedding:lazyhand, embedding:lazywet\n\n",
+                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\n\n",
                         "clip": [
                             "2",
                             0
@@ -397,7 +397,7 @@ class WorkflowTest {
                 },
                 "2": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nembedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
+                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
                         "clip": [
                             "1",
                             1
@@ -410,7 +410,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\nembedding:lazyneg, embedding:lazyhand, embedding:lazywet\n\n",
+                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\n\n",
                         "clip": [
                             "1",
                             1
@@ -480,7 +480,7 @@ class WorkflowTest {
                 },
                 "7": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nembedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\ndetailed face, beautiful eyes\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nsoft light, warm light",
+                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\ndetailed face, beautiful eyes\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nsoft light, warm light",
                         "clip": [
                             "1",
                             1
@@ -566,7 +566,7 @@ class WorkflowTest {
                 },
                 "10": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nembedding:lazypos, embedding:lazyreal, realistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nperfect hands, delicate fingers\n\nsoft light, warm light",
+                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nperfect hands, delicate fingers\n\nsoft light, warm light",
                         "clip": [
                             "1",
                             1
