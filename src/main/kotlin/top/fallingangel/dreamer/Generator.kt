@@ -9,8 +9,7 @@ import top.fallingangel.dreamer.config.Checkpoint
 import top.fallingangel.dreamer.config.Sampler
 import top.fallingangel.dreamer.config.Scheduler
 import top.fallingangel.dreamer.workflow.Shot
-import top.fallingangel.dreamer.workflow.prelude.prod
-import top.fallingangel.dreamer.workflow.prelude.test
+import top.fallingangel.dreamer.workflow.prelude.*
 import kotlin.random.Random
 import kotlin.random.nextULong
 import kotlin.time.Duration.Companion.milliseconds
