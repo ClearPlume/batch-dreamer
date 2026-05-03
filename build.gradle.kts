@@ -57,7 +57,7 @@ private data class ModelSpec(val dir: String, val subDir: String = "") {
 
 private val modelTypes = mapOf(
     "Checkpoint" to ModelSpec("checkpoints"),
-    "DiffusionModel" to ModelSpec("diffusion_models"),
+    "UNet" to ModelSpec("diffusion_models"),
     "Clip" to ModelSpec("clip"),
     "Embedding" to ModelSpec("embeddings"),
     "Vae" to ModelSpec("vae"),
