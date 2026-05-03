@@ -11,8 +11,10 @@ import kotlin.test.Test
 class UltralyticsDetectorNodeTest {
     @Test
     fun `bbox produce correct json`() {
+        val bbox = BBox.face_yolov9c
+
         val workflow = workflow {
-            bboxDetector(BBox.face_yolov9c)
+            bboxDetector(bbox)
         }
 
         val expected = json.parseToJsonElement(
@@ -20,7 +22,7 @@ class UltralyticsDetectorNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "model_name": "bbox/face_yolov9c.pt"
+                        "model_name": "${bbox.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {
@@ -36,8 +38,10 @@ class UltralyticsDetectorNodeTest {
 
     @Test
     fun `segm produce correct json`() {
+        val segm = Segm.`person_yolov8m-seg`
+
         val workflow = workflow {
-            segmDetector(Segm.`person_yolov8m-seg`)
+            segmDetector(segm)
         }
 
         val expected = json.parseToJsonElement(
@@ -45,7 +49,7 @@ class UltralyticsDetectorNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "model_name": "segm/person_yolov8m-seg.pt"
+                        "model_name": "${segm.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {

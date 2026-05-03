@@ -10,8 +10,10 @@ import kotlin.test.Test
 class UpscalerNodeTest {
     @Test
     fun `produce correct json`() {
+        val upscaler = Upscaler.`4x-UltraSharp`
+
         val workflow = workflow {
-            upscaler(Upscaler.`4x-UltraSharp`)
+            upscaler(upscaler)
         }
 
         val expected = json.parseToJsonElement(
@@ -19,7 +21,7 @@ class UpscalerNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp.pth"
+                        "model_name": "${upscaler.value}"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {

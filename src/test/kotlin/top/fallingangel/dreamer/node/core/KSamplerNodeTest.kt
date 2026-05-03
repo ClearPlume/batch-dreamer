@@ -6,6 +6,7 @@ import top.fallingangel.dreamer.api.json
 import top.fallingangel.dreamer.config.Checkpoint
 import top.fallingangel.dreamer.config.Sampler
 import top.fallingangel.dreamer.config.Scheduler
+import top.fallingangel.dreamer.config.config
 import top.fallingangel.dreamer.workflow
 import top.fallingangel.dreamer.workflow.Shot
 import kotlin.random.Random
@@ -25,19 +26,20 @@ class KSamplerNodeTest {
             lighting = "soft light, warm light"
         )
 
+        val ckpt = Checkpoint.miaomiaoHarem_v20
         val seed = Random.nextULong()
 
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
             val cuttedClip = clipLastLayer(-2)
 
             val positive = textEncode {
                 clip = cuttedClip.clipPort
-                text = ayaka.positive
+                text = ckpt.config.positiveOf(ayaka)
             }
             val negative = textEncode {
                 clip = cuttedClip.clipPort
-                text = ayaka.negative
+                text = ckpt.config.negativeOf(ayaka)
             }
 
             emptyLatent {
@@ -63,7 +65,7 @@ class KSamplerNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -85,7 +87,7 @@ class KSamplerNodeTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
+                        "text": "${ckpt.config.positiveOf(ayaka)}",
                         "clip": [
                             "2",
                             0
@@ -98,7 +100,7 @@ class KSamplerNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\n\n",
+                        "text": "${ckpt.config.negativeOf(ayaka)}",
                         "clip": [
                             "2",
                             0

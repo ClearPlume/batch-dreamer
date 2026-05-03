@@ -5,7 +5,7 @@ import top.fallingangel.dreamer.api.sendPrompt
 import top.fallingangel.dreamer.config.Checkpoint
 import top.fallingangel.dreamer.config.Extension
 import top.fallingangel.dreamer.config.Sampler
-import top.fallingangel.dreamer.config.Scheduler
+import top.fallingangel.dreamer.config.config
 import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.workflow
 import top.fallingangel.dreamer.workflow.Shot
@@ -21,33 +21,37 @@ suspend fun test(
     height: Int,
     seed: ULong,
     steps: Int,
-    cfg: Double,
-    sampler: Sampler,
-    scheduler: Scheduler,
+    cfg: Double? = null,
     dateDelta: Int = 0,
     suffix: String? = null,
 ) {
+    val cfg = cfg ?: ckpt.config.cfg
+    val sampler = Sampler.res_multistep_cfg_pp
+
     val workflow = workflow {
         checkpoint(ckpt)
 
-        val positive = textEncode(shot.positive)
-        val negative = textEncode(shot.negative)
+        val positive = textEncode(ckpt.config.positiveOf(shot))
+        val negative = textEncode(ckpt.config.negativeOf(shot))
 
         emptyLatent {
             this.width = width
             this.height = height
         }
 
-        val generateKSampler = ksampler {
+        ksamplerSelect(sampler)
+
+        betaScheduler {
+            this.steps = steps
+            alpha = 0.7
+            beta = 0.85
+        }
+
+        val generateKSampler = samplerCustom {
             this.positive = positive.conditioningPort
             this.negative = negative.conditioningPort
-
             this.seed = seed
-            this.steps = steps
             this.cfg = cfg
-            this.sampler = sampler
-            this.scheduler = scheduler
-            denoise = 1.0
         }
 
         vaeDecode(generateKSampler.latentPort)
@@ -60,7 +64,7 @@ suspend fun test(
         } else {
             "-$suffix"
         }
-        
+
         imageSaver {
             this.name = name
             path = "C:\\Users\\15203\\ComfyUI\\output\\$month\\$date-$name$suffix"

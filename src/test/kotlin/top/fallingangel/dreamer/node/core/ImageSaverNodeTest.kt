@@ -11,8 +11,10 @@ import kotlin.test.Test
 class ImageSaverNodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
             val latent = emptyLatent {
                 width = 1024
@@ -33,7 +35,7 @@ class ImageSaverNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {

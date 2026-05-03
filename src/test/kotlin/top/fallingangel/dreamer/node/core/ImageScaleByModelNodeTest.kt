@@ -11,8 +11,11 @@ import kotlin.test.Test
 class ImageScaleByModelNodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val upscaler = Upscaler.`4x-UltraSharp`
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
             val latent = emptyLatent {
                 width = 1024
@@ -21,10 +24,10 @@ class ImageScaleByModelNodeTest {
 
             vaeDecode(latent.latentPort)
 
-            val upscaler = upscaler(Upscaler.`4x-UltraSharp`)
+            val upscalerNode = upscaler(upscaler)
 
             imageScaleByModel {
-                this.upscaler = upscaler.upscalerPort
+                this.upscaler = upscalerNode.upscalerPort
             }
         }
 
@@ -33,7 +36,7 @@ class ImageScaleByModelNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -69,7 +72,7 @@ class ImageScaleByModelNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp.pth"
+                        "model_name": "${upscaler.value}"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {
@@ -101,8 +104,11 @@ class ImageScaleByModelNodeTest {
 
     @Test
     fun `convenience function produces correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val upscaler = Upscaler.`4x-UltraSharp`
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
             val latent = emptyLatent {
                 width = 1024
@@ -111,7 +117,7 @@ class ImageScaleByModelNodeTest {
 
             vaeDecode(latent.latentPort)
 
-            imageScaleByModel(Upscaler.`4x-UltraSharp`)
+            imageScaleByModel(upscaler)
         }
 
         val expected = json.parseToJsonElement(
@@ -119,7 +125,7 @@ class ImageScaleByModelNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -155,7 +161,7 @@ class ImageScaleByModelNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp.pth"
+                        "model_name": "${upscaler.value}"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {
@@ -187,8 +193,11 @@ class ImageScaleByModelNodeTest {
 
     @Test
     fun `convenience function produces correct json 2`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val upscaler = Upscaler.`4x-UltraSharp`
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
             val latent = emptyLatent {
                 width = 1024
@@ -197,7 +206,7 @@ class ImageScaleByModelNodeTest {
 
             val image = vaeDecode(latent.latentPort)
 
-            imageScaleByModel(Upscaler.`4x-UltraSharp`, image.imagePort)
+            imageScaleByModel(upscaler, image.imagePort)
         }
 
         val expected = json.parseToJsonElement(
@@ -205,7 +214,7 @@ class ImageScaleByModelNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -241,7 +250,7 @@ class ImageScaleByModelNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp.pth"
+                        "model_name": "${upscaler.value}"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {

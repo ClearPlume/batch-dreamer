@@ -6,10 +6,8 @@ import top.fallingangel.dreamer.api.http
 import top.fallingangel.dreamer.api.interruptCurrent
 import top.fallingangel.dreamer.api.queueState
 import top.fallingangel.dreamer.config.Checkpoint
-import top.fallingangel.dreamer.config.Sampler
-import top.fallingangel.dreamer.config.Scheduler
 import top.fallingangel.dreamer.workflow.Shot
-import top.fallingangel.dreamer.workflow.prelude.*
+import top.fallingangel.dreamer.workflow.prelude.test
 import kotlin.random.Random
 import kotlin.random.nextULong
 import kotlin.time.Duration.Companion.milliseconds
@@ -53,18 +51,15 @@ suspend fun main(args: Array<String>) {
 
     for (shot in shots) {
         repeat(10) {
-            prod(
-                "芭芭拉",
-                shot,
-                Checkpoint.miaomiaoHarem_v195,
-                1024,
-                1536,
-                Random.nextULong(),
-                30,
-                5.0,
-                Sampler.euler_ancestral,
-                Scheduler.karras,
-                2,
+            test(
+                name = "芭芭拉",
+                shot = shot,
+                ckpt = Checkpoint.oneObsession_v21Anime,
+                width = 1024,
+                height = 1536,
+                seed = Random.nextULong(),
+                steps = 60,
+                dateDelta = 3,
             )
         }
     }

@@ -20,38 +20,52 @@ suspend fun prod(
     height: Int,
     seed: ULong,
     steps: Int,
-    cfg: Double,
-    sampler: Sampler,
-    scheduler: Scheduler,
+    cfg: Double? = null,
     dateDelta: Int = 0,
     suffix: String? = null,
 ) {
+    val cfg = cfg ?: ckpt.config.cfg
+    val sampler = Sampler.res_multistep_cfg_pp
+    val scheduler = Scheduler.karras
+
+    val today = LocalDate.now()
+    val month = today.plusDays(dateDelta.toLong()).format(DateTimeFormatter.ofPattern("yyyyMM"))
+    val date = today.plusDays(dateDelta.toLong()).format(DateTimeFormatter.ofPattern("yyMMdd"))
+    val suffix = if (suffix.isNullOrBlank()) {
+        ""
+    } else {
+        "-$suffix"
+    }
+
     val workflow = workflow {
         checkpoint(ckpt)
 
-        val positive = textEncode(shot.positive)
-        val negative = textEncode(shot.negative)
+        val positive = textEncode(ckpt.config.positiveOf(shot))
+        val negative = textEncode(ckpt.config.negativeOf(shot))
 
         emptyLatent {
             this.width = width
             this.height = height
         }
 
-        val generateKSampler = ksampler {
+        ksamplerSelect(sampler)
+
+        betaScheduler {
+            this.steps = steps
+            alpha = 0.7
+            beta = 0.85
+        }
+
+        val generateKSampler = samplerCustom {
             this.positive = positive.conditioningPort
             this.negative = negative.conditioningPort
-
             this.seed = seed
-            this.steps = steps
             this.cfg = cfg
-            this.sampler = sampler
-            this.scheduler = scheduler
-            denoise = 1.0
         }
 
         vaeDecode(generateKSampler.latentPort)
 
-        val faceImprove = textEncode(shot.faceFix)
+        val faceImprove = textEncode(ckpt.config.faceFixOf(shot))
         val faceBBox = bboxDetector(BBox.face_yolov9c)
 
         val faceImproved = regionDetailer {
@@ -65,7 +79,7 @@ suspend fun prod(
             this.cfg = cfg
             this.sampler = sampler
             this.scheduler = scheduler
-            denoise = 0.3
+            denoise = 0.25
             feather = 30
 
             bboxConfig {
@@ -73,7 +87,7 @@ suspend fun prod(
             }
         }
 
-        val handImprove = textEncode(shot.handFix)
+        val handImprove = textEncode(ckpt.config.handFixOf(shot))
         val handBBox = bboxDetector(BBox.hand_yolov9c)
 
         val handImproved = regionDetailer {
@@ -88,7 +102,7 @@ suspend fun prod(
             this.cfg = cfg
             this.sampler = sampler
             this.scheduler = scheduler
-            denoise = 0.3
+            denoise = 0.25
         }
 
         val uppedHand = imageScaleBy {
@@ -122,15 +136,6 @@ suspend fun prod(
             scale = 0.5
         }
 
-        val today = LocalDate.now()
-        val month = today.plusDays(dateDelta.toLong()).format(DateTimeFormatter.ofPattern("yyyyMM"))
-        val date = today.plusDays(dateDelta.toLong()).format(DateTimeFormatter.ofPattern("yyMMdd"))
-        val suffix = if (suffix.isNullOrBlank()) {
-            ""
-        } else {
-            "-$suffix"
-        }
-        
         imageSaver {
             images = final.imagePort
             this.name = name

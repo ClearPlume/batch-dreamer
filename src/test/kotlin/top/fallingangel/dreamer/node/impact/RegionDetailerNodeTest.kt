@@ -13,9 +13,14 @@ import kotlin.test.Test
 class RegionDetailerNodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
         val seed = Random.nextULong()
+        val bbox = BBox.face_yolov9c
+        val segm = Segm.`person_yolov8m-seg`
+        val sam = Sam.sam_vit_b_01ec64
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
             val positive = textEncode("")
             val negative = textEncode("")
@@ -39,11 +44,11 @@ class RegionDetailerNodeTest {
 
             vaeDecode(ksampler.latentPort)
 
-            bboxDetector(BBox.face_yolov9c)
+            bboxDetector(bbox)
 
-            segmDetector(Segm.`person_yolov8m-seg`)
+            segmDetector(segm)
 
-            samLoader(Sam.sam_vit_b_01ec64)
+            samLoader(sam)
 
             regionDetailer {
                 this.seed = seed
@@ -75,7 +80,7 @@ class RegionDetailerNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -167,7 +172,7 @@ class RegionDetailerNodeTest {
                 },
                 "7": {
                     "inputs": {
-                        "model_name": "bbox/face_yolov9c.pt"
+                        "model_name": "${bbox.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {
@@ -176,7 +181,7 @@ class RegionDetailerNodeTest {
                 },
                 "8": {
                     "inputs": {
-                        "model_name": "segm/person_yolov8m-seg.pt"
+                        "model_name": "${segm.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {
@@ -185,7 +190,7 @@ class RegionDetailerNodeTest {
                 },
                 "9": {
                     "inputs": {
-                        "model_name": "sam_vit_b_01ec64.pth",
+                        "model_name": "${sam.value}",
                         "device_mode": "AUTO"
                     },
                     "class_type": "SAMLoader",

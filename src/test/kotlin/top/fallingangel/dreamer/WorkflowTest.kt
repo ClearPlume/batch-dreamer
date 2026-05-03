@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
 import top.fallingangel.dreamer.config.*
+import top.fallingangel.dreamer.config.LoRA
 import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.node.impact.bboxDetector
 import top.fallingangel.dreamer.node.impact.regionDetailer
@@ -28,7 +29,7 @@ class WorkflowTest {
         val illegalState = shouldThrowExactly<IllegalStateException> {
             workflow {
                 checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
-                checkpoint(Checkpoint.miaomiaoHarem_v195)
+                checkpoint(Checkpoint.miaomiaoHarem_v20)
                 lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
             }
         }
@@ -58,7 +59,7 @@ class WorkflowTest {
 
         val workflow = workflow {
             val noob = checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(Checkpoint.miaomiaoHarem_v20)
             lora {
                 model = noob.modelPort
                 clip = noob.clipPort
@@ -83,19 +84,20 @@ class WorkflowTest {
             lighting = "soft light, warm light"
         )
 
+        val ckpt = Checkpoint.miaomiaoHarem_v20
         val seed = Random.nextULong()
 
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
             val cuttedClip = clipLastLayer(-2)
 
             val positive = textEncode {
                 clip = cuttedClip.clipPort
-                text = ayaka.positive
+                text = ckpt.config.positiveOf(ayaka)
             }
             val negative = textEncode {
                 clip = cuttedClip.clipPort
-                text = ayaka.negative
+                text = ckpt.config.negativeOf(ayaka)
             }
 
             emptyLatent {
@@ -129,7 +131,7 @@ class WorkflowTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -151,7 +153,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
+                        "text": "${ckpt.config.positiveOf(ayaka)}",
                         "clip": [
                             "2",
                             0
@@ -164,7 +166,7 @@ class WorkflowTest {
                 },
                 "4": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\n\n",
+                        "text": "${ckpt.config.negativeOf(ayaka)}",
                         "clip": [
                             "2",
                             0
@@ -274,16 +276,20 @@ class WorkflowTest {
             lighting = "soft light, warm light"
         )
 
+        val ckpt = Checkpoint.miaomiaoHarem_v20
         val seed = Random.nextULong()
         val cfg = 5.0
         val sampler = Sampler.euler_ancestral
         val scheduler = Scheduler.karras
+        val faceBBox = BBox.face_yolov9c
+        val handBBox = BBox.hand_yolov9c
+        val upscaler = Upscaler.`4x-UltraSharp`
 
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
 
-            val positive = textEncode(ayaka.positive)
-            val negative = textEncode(ayaka.negative)
+            val positive = textEncode(ckpt.config.positiveOf(ayaka))
+            val negative = textEncode(ckpt.config.negativeOf(ayaka))
 
             emptyLatent {
                 width = 1024
@@ -304,11 +310,11 @@ class WorkflowTest {
 
             vaeDecode(generateKSampler.latentPort)
 
-            val faceImprove = textEncode(ayaka.faceFix)
-            val faceBBox = bboxDetector(BBox.face_yolov9c)
+            val faceImprove = textEncode(ckpt.config.faceFixOf(ayaka))
+            val faceBBoxNode = bboxDetector(faceBBox)
 
             val faceImproved = regionDetailer {
-                bbox = faceBBox.bboxPort
+                bbox = faceBBoxNode.bboxPort
                 this.positive = faceImprove.conditioningPort
                 this.negative = negative.conditioningPort
                 guideSize = 1024
@@ -326,12 +332,12 @@ class WorkflowTest {
                 }
             }
 
-            val handImprove = textEncode(ayaka.handFix)
-            val handBBox = bboxDetector(BBox.hand_yolov9c)
+            val handImprove = textEncode(ckpt.config.handFixOf(ayaka))
+            val handBBoxNode = bboxDetector(handBBox)
 
             val handImproved = regionDetailer {
                 image = faceImproved.imagePort
-                bbox = handBBox.bboxPort
+                bbox = handBBoxNode.bboxPort
                 this.positive = handImprove.conditioningPort
                 this.negative = negative.conditioningPort
                 guideSize = 1024
@@ -367,7 +373,7 @@ class WorkflowTest {
 
             val hiresImage = vaeDecode(hiresKSampler.latentPort)
 
-            val uppedHires = imageScaleByModel(Upscaler.`4x-UltraSharp`, hiresImage.imagePort)
+            val uppedHires = imageScaleByModel(upscaler, hiresImage.imagePort)
 
             val final = imageScaleBy {
                 image = uppedHires.imagePort
@@ -388,7 +394,7 @@ class WorkflowTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -397,7 +403,7 @@ class WorkflowTest {
                 },
                 "2": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nkamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim\n\nsimple background, blurry background\n\nhand up, head tilt\n\nsoft light, warm light\n\nclose-up, from side, face focus",
+                        "text": "${ckpt.config.positiveOf(ayaka)}",
                         "clip": [
                             "1",
                             1
@@ -410,7 +416,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Negatives_V1-neg\nembedding:Stable_Yogis_Anatomy_Negatives_V1-neg\nembedding:Stable_Yogis_Realism_Negatives_V1-neg\n\n",
+                        "text": "${ckpt.config.negativeOf(ayaka)}",
                         "clip": [
                             "1",
                             1
@@ -480,7 +486,7 @@ class WorkflowTest {
                 },
                 "7": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\ndetailed face, beautiful eyes\n\nkamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye\n\nlooking at viewer, parted lips, finger to own chin\n\nsoft light, warm light",
+                        "text": "${ckpt.config.faceFixOf(ayaka)}",
                         "clip": [
                             "1",
                             1
@@ -493,7 +499,7 @@ class WorkflowTest {
                 },
                 "8": {
                     "inputs": {
-                        "model_name": "bbox/face_yolov9c.pt"
+                        "model_name": "${faceBBox.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {
@@ -566,7 +572,7 @@ class WorkflowTest {
                 },
                 "10": {
                     "inputs": {
-                        "text": "embedding:Stable_Yogis_General_Positives_V1\nembedding:Stable_Yogis_Anatomy_Positives_V1\nembedding:Stable_Yogis_Realism_Positives_V1\nrealistic, photorealistic, subsurface scattering, sharp focus, depth of field\n\nperfect hands, delicate fingers\n\nsoft light, warm light",
+                        "text": "${ckpt.config.handFixOf(ayaka)}",
                         "clip": [
                             "1",
                             1
@@ -579,7 +585,7 @@ class WorkflowTest {
                 },
                 "11": {
                     "inputs": {
-                        "model_name": "bbox/hand_yolov9c.pt"
+                        "model_name": "${handBBox.value}"
                     },
                     "class_type": "UltralyticsDetectorProvider",
                     "_meta": {
@@ -728,7 +734,7 @@ class WorkflowTest {
                 },
                 "17": {
                     "inputs": {
-                        "model_name": "4x-UltraSharp.pth"
+                        "model_name": "${upscaler.value}"
                     },
                     "class_type": "UpscaleModelLoader",
                     "_meta": {

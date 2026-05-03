@@ -10,8 +10,10 @@ import kotlin.test.Test
 class CheckpointNodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
+            checkpoint(ckpt)
         }
 
         val expected = json.parseToJsonElement(
@@ -19,7 +21,7 @@ class CheckpointNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {

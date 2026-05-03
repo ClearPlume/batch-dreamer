@@ -9,8 +9,10 @@ import kotlin.test.Test
 class SAMLoaderNodeTest {
     @Test
     fun `produce correct json`() {
+        val sam = Sam.sam_vit_b_01ec64
+
         val workflow = workflow {
-            samLoader(Sam.sam_vit_b_01ec64)
+            samLoader(sam)
         }
 
         val expected = json.parseToJsonElement(
@@ -18,7 +20,7 @@ class SAMLoaderNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "model_name": "sam_vit_b_01ec64.pth",
+                        "model_name": "${sam.value}",
                         "device_mode": "AUTO"
                     },
                     "class_type": "SAMLoader",

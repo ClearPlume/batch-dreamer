@@ -10,8 +10,10 @@ import kotlin.test.Test
 class BetaSchedulerNodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoAnimeReality_ckn10
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoAnimeReality_ckn10)
+            checkpoint(ckpt)
 
             betaScheduler {
                 steps = 60
@@ -25,7 +27,7 @@ class BetaSchedulerNodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoAnimeReality_ckn10.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {

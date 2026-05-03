@@ -4,5 +4,6 @@ package top.fallingangel.dreamer.config
 enum class Sampler {
     euler,
     euler_ancestral,
+    res_multistep,
     res_multistep_cfg_pp,
 }

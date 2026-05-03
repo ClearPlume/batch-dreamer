@@ -11,9 +11,12 @@ import kotlin.test.Test
 class LoRANodeTest {
     @Test
     fun `produce correct json`() {
+        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val lora = LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`
+
         val workflow = workflow {
-            checkpoint(Checkpoint.miaomiaoHarem_v195)
-            lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
+            checkpoint(ckpt)
+            lora(lora)
         }
 
         val expected = json.parseToJsonElement(
@@ -21,7 +24,7 @@ class LoRANodeTest {
             {
                 "1": {
                     "inputs": {
-                        "ckpt_name": "miaomiaoHarem_v195.safetensors"
+                        "ckpt_name": "${ckpt.value}"
                     },
                     "class_type": "CheckpointLoaderSimple",
                     "_meta": {
@@ -30,7 +33,7 @@ class LoRANodeTest {
                 },
                 "2": {
                     "inputs": {
-                        "lora_name": "Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious.safetensors",
+                        "lora_name": "${lora.value}",
                         "strength_model": 1.0,
                         "strength_clip": 1.0,
                         "model": [
