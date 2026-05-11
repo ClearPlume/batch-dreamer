@@ -24,7 +24,7 @@ class ClipNode(id: Int) : ComfyNode(id) {
                 "type" to JsonPrimitive(type),
                 "device" to JsonPrimitive(device),
             ),
-            "ClipLoader",
+            "CLIPLoader",
             "Load Clip",
         )
     }

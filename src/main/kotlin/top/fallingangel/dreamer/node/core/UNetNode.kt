@@ -32,9 +32,9 @@ inline fun Workflow.unet(block: UNetNode.() -> Unit): UNetNode {
     return unet
 }
 
-fun Workflow.unet(unet: UNet): UNetNode {
+fun Workflow.unet(model: UNet): UNetNode {
     return unet {
-        this.unet = unet
+        unet = model
         weightDType = QuantMode.default
     }
 }
