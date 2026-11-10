@@ -2,11 +2,11 @@ package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Upscaler
+import top.fallingangel.dreamer.config.UpscalerModel
 import top.fallingangel.dreamer.line.UpscalerPort
 
 class UpscalerNode(id: Int) : ComfyNode(id) {
-    lateinit var upscaler: Upscaler
+    lateinit var upscaler: UpscalerModel
 
     val upscalerPort = UpscalerPort(this, 0)
 
@@ -25,6 +25,6 @@ inline fun Workflow.upscaler(block: UpscalerNode.() -> Unit): UpscalerNode {
     return upscalerNode
 }
 
-fun Workflow.upscaler(upscaler: Upscaler): UpscalerNode {
+fun Workflow.upscaler(upscaler: UpscalerModel): UpscalerNode {
     return upscaler { this.upscaler = upscaler }
 }

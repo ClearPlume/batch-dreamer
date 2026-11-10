@@ -2,7 +2,7 @@ package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.LoRA
+import top.fallingangel.dreamer.config.LoRAModel
 import top.fallingangel.dreamer.line.ClipPort
 import top.fallingangel.dreamer.line.ModelPort
 import top.fallingangel.dreamer.line.PortManager
@@ -12,7 +12,7 @@ class LoRANode(id: Int) : ComfyNode(id) {
 
     lateinit var clip: ClipPort
 
-    lateinit var lora: LoRA
+    lateinit var lora: LoRAModel
 
     var strengthModel = 1.0
 
@@ -51,6 +51,6 @@ inline fun Workflow.lora(block: LoRANode.() -> Unit): LoRANode {
     return lora
 }
 
-fun Workflow.lora(lora: LoRA): LoRANode {
+fun Workflow.lora(lora: LoRAModel): LoRANode {
     return lora { this.lora = lora }
 }

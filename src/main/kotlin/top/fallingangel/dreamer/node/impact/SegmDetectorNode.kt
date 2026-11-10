@@ -2,13 +2,13 @@ package top.fallingangel.dreamer.node.impact
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Segm
+import top.fallingangel.dreamer.config.SegmModel
 import top.fallingangel.dreamer.line.SegmPort
 import top.fallingangel.dreamer.node.core.ComfyNode
 import top.fallingangel.dreamer.node.core.NodeDescriptor
 
 class SegmDetectorNode(id: Int) : ComfyNode(id) {
-    lateinit var segm: Segm
+    lateinit var segm: SegmModel
 
     val segmPort = output(SegmPort(this, 1))
 
@@ -27,6 +27,6 @@ inline fun Workflow.segmDetector(block: SegmDetectorNode.() -> Unit): SegmDetect
     return segmDetector
 }
 
-fun Workflow.segmDetector(segm: Segm): SegmDetectorNode {
+fun Workflow.segmDetector(segm: SegmModel): SegmDetectorNode {
     return segmDetector { this.segm = segm }
 }

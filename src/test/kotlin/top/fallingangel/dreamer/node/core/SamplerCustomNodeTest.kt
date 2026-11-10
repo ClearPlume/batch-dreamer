@@ -3,11 +3,10 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.config.Checkpoint
+import top.fallingangel.dreamer.TestCheckpoint
+import top.fallingangel.dreamer.line.int
 import top.fallingangel.dreamer.config.Sampler
-import top.fallingangel.dreamer.config.config
 import top.fallingangel.dreamer.workflow
-import top.fallingangel.dreamer.workflow.Shot
 import kotlin.random.Random
 import kotlin.random.nextULong
 import kotlin.test.Test
@@ -15,17 +14,10 @@ import kotlin.test.Test
 class SamplerCustomNodeTest {
     @Test
     fun `produce correct json`() {
-        val ayaka = Shot(
-            profile = "kamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye",
-            faceOverlay = "looking at viewer, parted lips, finger to own chin",
-            body = "kamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim",
-            scene = "simple background, blurry background",
-            pose = "hand up, head tilt",
-            framing = "close-up, from side, face focus",
-            lighting = "soft light, warm light"
-        )
+        val positiveText = "positive prompt"
+        val negativeText = "negative prompt"
 
-        val ckpt = Checkpoint.miaomiaoAnimeReality_ckn10
+        val ckpt = TestCheckpoint()
         val seed = Random.nextULong()
 
         val workflow = workflow {
@@ -35,17 +27,17 @@ class SamplerCustomNodeTest {
 
             val positive = textEncode {
                 this.clip = cuttedClip.clipPort
-                text = ckpt.config.positiveOf(ayaka)
+                text = positiveText
             }
 
             val negative = textEncode {
                 this.clip = cuttedClip.clipPort
-                text = ckpt.config.negativeOf(ayaka)
+                text = negativeText
             }
 
             emptyLatent {
-                width = 1024
-                height = 1536
+                width = int(1024)
+                height = int(1536)
             }
 
             ksamplerSelect(Sampler.res_multistep_cfg_pp)
@@ -91,7 +83,7 @@ class SamplerCustomNodeTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "${ckpt.config.positiveOf(ayaka)}",
+                        "text": "$positiveText",
                         "clip": [
                             "2",
                             0
@@ -104,7 +96,7 @@ class SamplerCustomNodeTest {
                 },
                 "4": {
                     "inputs": {
-                        "text": "${ckpt.config.negativeOf(ayaka)}",
+                        "text": "$negativeText",
                         "clip": [
                             "2",
                             0

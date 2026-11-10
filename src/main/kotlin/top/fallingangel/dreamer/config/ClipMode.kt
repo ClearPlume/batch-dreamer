@@ -21,4 +21,5 @@ enum class ClipMode {
     flux2,
     ovis,
     longcat_image,
+    moss_image,
 }

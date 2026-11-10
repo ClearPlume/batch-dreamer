@@ -3,6 +3,7 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
+import top.fallingangel.dreamer.line.int
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
@@ -11,8 +12,8 @@ class EmptyLatentNodeTest {
     fun `produce correct json`() {
         val workflow = workflow {
             emptyLatent {
-                width = 1024
-                height = 1536
+                width = int(1024)
+                height = int(1536)
             }
         }
 

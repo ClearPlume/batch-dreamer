@@ -6,6 +6,9 @@ build/
 src/main/gen/
 .intellijPlatform/
 .kotlin
+.idea/vcs.xml
+.idea/ClojureProjectResolveSettings.xml
+.idea/conventionalCommit.xml
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

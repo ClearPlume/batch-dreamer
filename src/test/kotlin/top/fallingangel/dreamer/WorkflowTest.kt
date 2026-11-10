@@ -7,12 +7,11 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
+import top.fallingangel.dreamer.line.int
 import top.fallingangel.dreamer.config.*
-import top.fallingangel.dreamer.config.LoRA
 import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.node.impact.bboxDetector
 import top.fallingangel.dreamer.node.impact.regionDetailer
-import top.fallingangel.dreamer.workflow.Shot
 import kotlin.random.Random
 import kotlin.random.nextULong
 import kotlin.test.Test
@@ -28,9 +27,9 @@ class WorkflowTest {
     fun `fails with multiple same-type ports`() {
         val illegalState = shouldThrowExactly<IllegalStateException> {
             workflow {
-                checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
-                checkpoint(Checkpoint.miaomiaoHarem_v20)
-                lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
+                checkpoint(TestCheckpoint())
+                checkpoint(TestCheckpoint())
+                lora(TestLoRA())
             }
         }
 
@@ -41,7 +40,7 @@ class WorkflowTest {
     fun `fails when port type not available`() {
         val illegalState = shouldThrowExactly<IllegalStateException> {
             workflow {
-                lora(LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`)
+                lora(TestLoRA())
             }
         }
 
@@ -58,12 +57,12 @@ class WorkflowTest {
         }
 
         val workflow = workflow {
-            val noob = checkpoint(Checkpoint.chenkinNoobXLCKXL_v05)
-            checkpoint(Checkpoint.miaomiaoHarem_v20)
+            val noob = checkpoint(TestCheckpoint())
+            checkpoint(TestCheckpoint())
             lora {
                 model = noob.modelPort
                 clip = noob.clipPort
-                lora = LoRA.`Yidhari_-_Zenless_Zone_Zero_ZZZ_-_Illustrious`
+                lora = TestLoRA()
             }
         }
 
@@ -73,18 +72,11 @@ class WorkflowTest {
     }
 
     @Test
-    fun `produce ayaka image`() {
-        val ayaka = Shot(
-            profile = "kamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye",
-            faceOverlay = "looking at viewer, parted lips, finger to own chin",
-            body = "kamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim",
-            scene = "simple background, blurry background",
-            pose = "hand up, head tilt",
-            framing = "close-up, from side, face focus",
-            lighting = "soft light, warm light"
-        )
+    fun `produce image`() {
+        val positiveText = "positive prompt"
+        val negativeText = "negative prompt"
 
-        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val ckpt = TestCheckpoint()
         val seed = Random.nextULong()
 
         val workflow = workflow {
@@ -93,16 +85,16 @@ class WorkflowTest {
 
             val positive = textEncode {
                 clip = cuttedClip.clipPort
-                text = ckpt.config.positiveOf(ayaka)
+                text = positiveText
             }
             val negative = textEncode {
                 clip = cuttedClip.clipPort
-                text = ckpt.config.negativeOf(ayaka)
+                text = negativeText
             }
 
             emptyLatent {
-                width = 1024
-                height = 1536
+                width = int(1024)
+                height = int(1536)
             }
 
             val ksampler = ksampler {
@@ -153,7 +145,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "${ckpt.config.positiveOf(ayaka)}",
+                        "text": "$positiveText",
                         "clip": [
                             "2",
                             0
@@ -166,7 +158,7 @@ class WorkflowTest {
                 },
                 "4": {
                     "inputs": {
-                        "text": "${ckpt.config.negativeOf(ayaka)}",
+                        "text": "$negativeText",
                         "clip": [
                             "2",
                             0
@@ -265,35 +257,30 @@ class WorkflowTest {
     }
 
     @Test
-    fun `produce ayaka image with full workflow`() {
-        val ayaka = Shot(
-            profile = "kamisato ayaka (genshin impact), light blue hair, blue eyes, long hair, blunt bangs, sidelocks, mole under eye",
-            faceOverlay = "looking at viewer, parted lips, finger to own chin",
-            body = "kamisato ayaka (springbloom missive), official alternate costume, official alternate hairstyle, hair up, braid, braided hair rings, dress, blue dress, long sleeves, puffy long sleeves, collar, white collar, hat, brown headwear, hat ribbon, hat flower, pantyhose, white pantyhose, boots, brown footwear, lace-up boots, bow, back bow, hair ornament, butterfly hair ornament, hair flower, white flower, neck tassel, gold trim",
-            scene = "simple background, blurry background",
-            pose = "hand up, head tilt",
-            framing = "close-up, from side, face focus",
-            lighting = "soft light, warm light"
-        )
+    fun `produce image with full workflow`() {
+        val positiveText = "positive prompt"
+        val negativeText = "negative prompt"
+        val faceFixText = "face fix prompt"
+        val handFixText = "hand fix prompt"
 
-        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val ckpt = TestCheckpoint()
         val seed = Random.nextULong()
         val cfg = 5.0
         val sampler = Sampler.euler_ancestral
         val scheduler = Scheduler.karras
-        val faceBBox = BBox.face_yolov9c
-        val handBBox = BBox.hand_yolov9c
-        val upscaler = Upscaler.`4x-UltraSharp`
+        val faceBBox = TestBBox("bbox/test-face.pt")
+        val handBBox = TestBBox("bbox/test-hand.pt")
+        val upscaler = TestUpscaler()
 
         val workflow = workflow {
             checkpoint(ckpt)
 
-            val positive = textEncode(ckpt.config.positiveOf(ayaka))
-            val negative = textEncode(ckpt.config.negativeOf(ayaka))
+            val positive = textEncode(positiveText)
+            val negative = textEncode(negativeText)
 
             emptyLatent {
-                width = 1024
-                height = 1536
+                width = int(1024)
+                height = int(1536)
             }
 
             val generateKSampler = ksampler {
@@ -310,7 +297,7 @@ class WorkflowTest {
 
             vaeDecode(generateKSampler.latentPort)
 
-            val faceImprove = textEncode(ckpt.config.faceFixOf(ayaka))
+            val faceImprove = textEncode(faceFixText)
             val faceBBoxNode = bboxDetector(faceBBox)
 
             val faceImproved = regionDetailer {
@@ -332,7 +319,7 @@ class WorkflowTest {
                 }
             }
 
-            val handImprove = textEncode(ckpt.config.handFixOf(ayaka))
+            val handImprove = textEncode(handFixText)
             val handBBoxNode = bboxDetector(handBBox)
 
             val handImproved = regionDetailer {
@@ -403,7 +390,7 @@ class WorkflowTest {
                 },
                 "2": {
                     "inputs": {
-                        "text": "${ckpt.config.positiveOf(ayaka)}",
+                        "text": "$positiveText",
                         "clip": [
                             "1",
                             1
@@ -416,7 +403,7 @@ class WorkflowTest {
                 },
                 "3": {
                     "inputs": {
-                        "text": "${ckpt.config.negativeOf(ayaka)}",
+                        "text": "$negativeText",
                         "clip": [
                             "1",
                             1
@@ -486,7 +473,7 @@ class WorkflowTest {
                 },
                 "7": {
                     "inputs": {
-                        "text": "${ckpt.config.faceFixOf(ayaka)}",
+                        "text": "$faceFixText",
                         "clip": [
                             "1",
                             1
@@ -572,7 +559,7 @@ class WorkflowTest {
                 },
                 "10": {
                     "inputs": {
-                        "text": "${ckpt.config.handFixOf(ayaka)}",
+                        "text": "$handFixText",
                         "clip": [
                             "1",
                             1

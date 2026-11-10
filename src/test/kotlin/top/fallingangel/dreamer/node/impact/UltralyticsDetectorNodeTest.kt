@@ -3,15 +3,15 @@ package top.fallingangel.dreamer.node.impact
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.config.BBox
-import top.fallingangel.dreamer.config.Segm
+import top.fallingangel.dreamer.TestSegm
+import top.fallingangel.dreamer.TestBBox
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
 class UltralyticsDetectorNodeTest {
     @Test
     fun `bbox produce correct json`() {
-        val bbox = BBox.face_yolov9c
+        val bbox = TestBBox("bbox/test-face.pt")
 
         val workflow = workflow {
             bboxDetector(bbox)
@@ -38,7 +38,7 @@ class UltralyticsDetectorNodeTest {
 
     @Test
     fun `segm produce correct json`() {
-        val segm = Segm.`person_yolov8m-seg`
+        val segm = TestSegm()
 
         val workflow = workflow {
             segmDetector(segm)

@@ -3,14 +3,14 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.config.UNet
+import top.fallingangel.dreamer.TestUNet
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
 class UNetNodeTest {
     @Test
     fun `produce correct json`() {
-        val unet = UNet.animakimi_v13
+        val unet = TestUNet()
 
         val workflow = workflow {
             unet(unet)

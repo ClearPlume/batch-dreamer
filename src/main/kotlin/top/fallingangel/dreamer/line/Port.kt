@@ -28,3 +28,6 @@ class SchedulerFuncPort(node: ComfyNode, slotIndex: Int) : Port(node, slotIndex)
 class UpscalerPort(node: ComfyNode, slotIndex: Int) : Port(node, slotIndex)
 class SigmasPort(node: ComfyNode, slotIndex: Int) : Port(node, slotIndex)
 class SamplerPort(node: ComfyNode, slotIndex: Int) : Port(node, slotIndex)
+class IntPort(node: ComfyNode, slotIndex: Int) : Port(node, slotIndex), IntInput {
+    override fun toJson() = toConnection()
+}

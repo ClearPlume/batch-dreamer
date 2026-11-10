@@ -3,13 +3,13 @@ package top.fallingangel.dreamer.node.core
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Clip
+import top.fallingangel.dreamer.config.ClipModel
 import top.fallingangel.dreamer.config.Device
 import top.fallingangel.dreamer.config.ClipMode
 import top.fallingangel.dreamer.line.ClipPort
 
 class ClipNode(id: Int) : ComfyNode(id) {
-    lateinit var clip: Clip
+    lateinit var clip: ClipModel
 
     var type = ClipMode.stable_diffusion
 
@@ -36,7 +36,7 @@ inline fun Workflow.clip(block: ClipNode.() -> Unit): ClipNode {
     return clipNode
 }
 
-fun Workflow.clip(clip: Clip): ClipNode {
+fun Workflow.clip(clip: ClipModel): ClipNode {
     return clip {
         this.clip = clip
         type = ClipMode.stable_diffusion

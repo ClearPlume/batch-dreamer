@@ -3,14 +3,14 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.config.Upscaler
+import top.fallingangel.dreamer.TestUpscaler
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
 class UpscalerNodeTest {
     @Test
     fun `produce correct json`() {
-        val upscaler = Upscaler.`4x-UltraSharp`
+        val upscaler = TestUpscaler()
 
         val workflow = workflow {
             upscaler(upscaler)

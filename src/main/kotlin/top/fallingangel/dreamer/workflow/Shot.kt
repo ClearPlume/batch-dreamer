@@ -27,7 +27,15 @@ data class Shot(
 
     // 可选负面
     val customNegative: String = "",
+
+    // 正面自然语言
+    val nlPositive: String = "",
+
+    // 负面自然语言
+    val nlNegative: String = "",
 ) {
+    val skinImprove = "flawless skin, smooth skin, fair skin"
+
     val faceImprove = "detailed hair, detailed face, perfect face, beautiful eyes"
 
     val handImprove = "perfect hands, delicate fingers, perfect fingers"

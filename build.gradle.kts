@@ -44,8 +44,13 @@ tasks {
     }
 }
 
+// JVM 禁止 . ; [，Kotlin 额外禁止 ]；其余非法字符 Windows 文件名本身就不允许
+private val jvmIllegalChars = Regex("""[.;\[\]]""")
+
+private val modelExtensions = setOf("safetensors", "ckpt", "pth", "pt")
+
 private fun String.toValidKotlinIdentifier(): String {
-    if (first().isDigit() || contains(" ") || contains("-") || contains(".")) {
+    if (first().isDigit() || contains(" ") || contains("-")) {
         return "`$this`"
     }
     return this
@@ -71,6 +76,8 @@ private val modelTypes = mapOf(
 private val comfyModelsDir: String by project
 
 val comfyModelRegistry by tasks.registering {
+    description = "扫描 ComfyUI/models 生成模型枚举"
+
     val comfyModelsDir = file(comfyModelsDir)
     val outputDir = layout.buildDirectory.dir("generated/kotlin")
 
@@ -78,6 +85,20 @@ val comfyModelRegistry by tasks.registering {
     outputs.dir(outputDir)
 
     doLast {
+        val invalid = modelTypes.values.flatMap { spec ->
+            comfyModelsDir.resolve(spec.scanPath)
+                .walkTopDown()
+                .filter { it.isFile && it.extension in modelExtensions }
+                .filter { jvmIllegalChars.containsMatchIn(it.nameWithoutExtension) }
+                .toList()
+        }
+        if (invalid.isNotEmpty()) {
+            error(
+                "Model file names contain JVM-illegal characters, rename them:\n" +
+                    invalid.joinToString("\n") { "  ${it.relativeTo(comfyModelsDir).invariantSeparatorsPath}" }
+            )
+        }
+
         modelTypes.forEach { (type, path) ->
             val out = outputDir.get().file("top/fallingangel/dreamer/config/$type.kt").asFile
             out.parentFile.mkdirs()
@@ -90,10 +111,10 @@ val comfyModelRegistry by tasks.registering {
                 appendLine()
 
                 val modelDir = comfyModelsDir.resolve(path.scanPath)
-                appendLine("enum class $type(val value: String) {")
+                appendLine("enum class $type(override val value: String) : ${type}Model {")
                 modelDir
                     .walkTopDown()
-                    .filter { it.isFile && it.extension in setOf("safetensors", "ckpt", "pth", "pt") }
+                    .filter { it.isFile && it.extension in modelExtensions }
                     .forEach { file ->
                         val propName = file.nameWithoutExtension.toValidKotlinIdentifier()
                         val relPath = file.relativeTo(comfyModelsDir.resolve(path.dir)).invariantSeparatorsPath

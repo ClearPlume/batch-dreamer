@@ -2,13 +2,13 @@ package top.fallingangel.dreamer.node.impact
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.BBox
+import top.fallingangel.dreamer.config.BBoxModel
 import top.fallingangel.dreamer.line.BBoxPort
 import top.fallingangel.dreamer.node.core.ComfyNode
 import top.fallingangel.dreamer.node.core.NodeDescriptor
 
 class BBoxDetectorNode(id: Int) : ComfyNode(id) {
-    lateinit var bbox: BBox
+    lateinit var bbox: BBoxModel
 
     val bboxPort = output(BBoxPort(this, 0))
 
@@ -27,6 +27,6 @@ inline fun Workflow.bboxDetector(block: BBoxDetectorNode.() -> Unit): BBoxDetect
     return bboxDetector
 }
 
-fun Workflow.bboxDetector(bbox: BBox): BBoxDetectorNode {
+fun Workflow.bboxDetector(bbox: BBoxModel): BBoxDetectorNode {
     return bboxDetector { this.bbox = bbox }
 }

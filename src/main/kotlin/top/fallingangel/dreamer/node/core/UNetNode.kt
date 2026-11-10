@@ -4,11 +4,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.QuantMode
-import top.fallingangel.dreamer.config.UNet
+import top.fallingangel.dreamer.config.UNetModel
 import top.fallingangel.dreamer.line.ModelPort
 
 class UNetNode(id: Int) : ComfyNode(id) {
-    lateinit var unet: UNet
+    lateinit var unet: UNetModel
 
     var weightDType = QuantMode.default
 
@@ -32,7 +32,7 @@ inline fun Workflow.unet(block: UNetNode.() -> Unit): UNetNode {
     return unet
 }
 
-fun Workflow.unet(model: UNet): UNetNode {
+fun Workflow.unet(model: UNetModel): UNetNode {
     return unet {
         unet = model
         weightDType = QuantMode.default

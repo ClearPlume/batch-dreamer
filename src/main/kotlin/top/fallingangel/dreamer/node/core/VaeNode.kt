@@ -2,11 +2,11 @@ package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Vae
+import top.fallingangel.dreamer.config.VaeModel
 import top.fallingangel.dreamer.line.VAEPort
 
 class VaeNode(id: Int) : ComfyNode(id) {
-    lateinit var vae: Vae
+    lateinit var vae: VaeModel
 
     val vaePort = output(VAEPort(this, 0))
 
@@ -25,6 +25,6 @@ inline fun Workflow.vae(block: VaeNode.() -> Unit): VaeNode {
     return vaeNode
 }
 
-fun Workflow.vae(vae: Vae): VaeNode {
+fun Workflow.vae(vae: VaeModel): VaeNode {
     return vae { this.vae = vae }
 }

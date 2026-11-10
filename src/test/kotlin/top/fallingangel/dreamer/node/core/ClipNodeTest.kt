@@ -3,14 +3,14 @@ package top.fallingangel.dreamer.node.core
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
-import top.fallingangel.dreamer.config.Clip
+import top.fallingangel.dreamer.TestClip
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
 class ClipNodeTest {
     @Test
     fun `produce correct json`() {
-        val clip = Clip.qwen_3_06b_base
+        val clip = TestClip()
 
         val workflow = workflow {
             clip(clip)
@@ -25,7 +25,7 @@ class ClipNodeTest {
                         "type": "stable_diffusion",
                         "device": "default"
                     },
-                    "class_type": "ClipLoader",
+                    "class_type": "CLIPLoader",
                     "_meta": {
                         "title": "Load Clip"
                     }

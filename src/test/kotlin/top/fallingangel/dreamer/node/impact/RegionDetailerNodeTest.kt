@@ -3,6 +3,11 @@ package top.fallingangel.dreamer.node.impact
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonObject
 import top.fallingangel.dreamer.api.json
+import top.fallingangel.dreamer.TestSegm
+import top.fallingangel.dreamer.TestSam
+import top.fallingangel.dreamer.TestCheckpoint
+import top.fallingangel.dreamer.TestBBox
+import top.fallingangel.dreamer.line.int
 import top.fallingangel.dreamer.config.*
 import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.workflow
@@ -13,11 +18,11 @@ import kotlin.test.Test
 class RegionDetailerNodeTest {
     @Test
     fun `produce correct json`() {
-        val ckpt = Checkpoint.miaomiaoHarem_v20
+        val ckpt = TestCheckpoint()
         val seed = Random.nextULong()
-        val bbox = BBox.face_yolov9c
-        val segm = Segm.`person_yolov8m-seg`
-        val sam = Sam.sam_vit_b_01ec64
+        val bbox = TestBBox("bbox/test-face.pt")
+        val segm = TestSegm()
+        val sam = TestSam()
 
         val workflow = workflow {
             checkpoint(ckpt)
@@ -26,8 +31,8 @@ class RegionDetailerNodeTest {
             val negative = textEncode("")
 
             emptyLatent {
-                width = 1024
-                height = 1536
+                width = int(1024)
+                height = int(1536)
             }
 
             val ksampler = ksampler {

@@ -1,7 +1,7 @@
 package top.fallingangel.dreamer.node.core
 
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Upscaler
+import top.fallingangel.dreamer.config.UpscalerModel
 import top.fallingangel.dreamer.line.ImagePort
 import top.fallingangel.dreamer.line.PortManager
 import top.fallingangel.dreamer.line.UpscalerPort
@@ -35,7 +35,7 @@ inline fun Workflow.imageScaleByModel(block: ImageScaleByModelNode.() -> Unit): 
     return scaleByModelNode
 }
 
-fun Workflow.imageScaleByModel(model: Upscaler): ImageScaleByModelNode {
+fun Workflow.imageScaleByModel(model: UpscalerModel): ImageScaleByModelNode {
     val upscaler = upscaler(model)
 
     return imageScaleByModel {
@@ -43,7 +43,7 @@ fun Workflow.imageScaleByModel(model: Upscaler): ImageScaleByModelNode {
     }
 }
 
-fun Workflow.imageScaleByModel(model: Upscaler, image: ImagePort): ImageScaleByModelNode {
+fun Workflow.imageScaleByModel(model: UpscalerModel, image: ImagePort): ImageScaleByModelNode {
     val upscaler = upscaler(model)
 
     return imageScaleByModel {

@@ -4,13 +4,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
 import top.fallingangel.dreamer.config.DeviceMode
-import top.fallingangel.dreamer.config.Sam
+import top.fallingangel.dreamer.config.SamModel
 import top.fallingangel.dreamer.line.SamPort
 import top.fallingangel.dreamer.node.core.ComfyNode
 import top.fallingangel.dreamer.node.core.NodeDescriptor
 
 class SAMLoaderNode(id: Int) : ComfyNode(id) {
-    lateinit var sam: Sam
+    lateinit var sam: SamModel
 
     var deviceMode = DeviceMode.AUTO
 
@@ -34,7 +34,7 @@ inline fun Workflow.samLoader(block: SAMLoaderNode.() -> Unit): SAMLoaderNode {
     return samNode
 }
 
-fun Workflow.samLoader(sam: Sam, deviceMode: DeviceMode = DeviceMode.AUTO): SAMLoaderNode {
+fun Workflow.samLoader(sam: SamModel, deviceMode: DeviceMode = DeviceMode.AUTO): SAMLoaderNode {
     return samLoader {
         this.sam = sam
         this.deviceMode = deviceMode

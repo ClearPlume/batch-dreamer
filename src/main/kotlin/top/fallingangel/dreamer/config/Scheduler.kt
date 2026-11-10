@@ -1,8 +1,10 @@
 package top.fallingangel.dreamer.config
 
-@Suppress("unused", "SpellCheckingInspection", "EnumEntryName")
+@Suppress("unused", "EnumEntryName", "SpellCheckingInspection")
 enum class Scheduler {
-    normal,
-    exponential,
+    simple,
     karras,
+    exponential,
+    normal,
+    sgm_uniform,
 }

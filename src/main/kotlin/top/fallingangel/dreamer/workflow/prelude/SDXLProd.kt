@@ -2,29 +2,31 @@ package top.fallingangel.dreamer.workflow.prelude
 
 import top.fallingangel.dreamer.api.http
 import top.fallingangel.dreamer.api.sendPrompt
+import top.fallingangel.dreamer.line.int
 import top.fallingangel.dreamer.config.*
 import top.fallingangel.dreamer.node.core.*
 import top.fallingangel.dreamer.node.impact.bboxDetector
 import top.fallingangel.dreamer.node.impact.regionDetailer
 import top.fallingangel.dreamer.workflow
-import top.fallingangel.dreamer.workflow.Shot
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Suppress("DuplicatedCode")
-suspend fun prod(
+suspend fun sdxlProd(
     name: String,
-    shot: Shot,
-    ckpt: Checkpoint,
+    positive: String,
+    negative: String,
+    faceFix: String,
+    handFix: String,
+    ckpt: CheckpointModel,
     width: Int,
     height: Int,
     seed: ULong,
     steps: Int,
-    cfg: Double? = null,
+    cfg: Double,
     dateDelta: Int = 0,
     suffix: String? = null,
 ) {
-    val cfg = cfg ?: ckpt.config.cfg
     val sampler = Sampler.res_multistep_cfg_pp
     val scheduler = Scheduler.karras
 
@@ -40,12 +42,12 @@ suspend fun prod(
     val workflow = workflow {
         checkpoint(ckpt)
 
-        val positive = textEncode(ckpt.config.positiveOf(shot))
-        val negative = textEncode(ckpt.config.negativeOf(shot))
+        val positive = textEncode(positive)
+        val negative = textEncode(negative)
 
         emptyLatent {
-            this.width = width
-            this.height = height
+            this.width = int(width)
+            this.height = int(height)
         }
 
         ksamplerSelect(sampler)
@@ -65,7 +67,7 @@ suspend fun prod(
 
         vaeDecode(generateKSampler.latentPort)
 
-        val faceImprove = textEncode(ckpt.config.faceFixOf(shot))
+        val faceImprove = textEncode(faceFix)
         val faceBBox = bboxDetector(BBox.face_yolov9c)
 
         val faceImproved = regionDetailer {
@@ -87,7 +89,7 @@ suspend fun prod(
             }
         }
 
-        val handImprove = textEncode(ckpt.config.handFixOf(shot))
+        val handImprove = textEncode(handFix)
         val handBBox = bboxDetector(BBox.hand_yolov9c)
 
         val handImproved = regionDetailer {
@@ -128,7 +130,7 @@ suspend fun prod(
 
         val hiresImage = vaeDecode(hiresKSampler.latentPort)
 
-        val uppedHires = imageScaleByModel(Upscaler.`4x-UltraSharp`, hiresImage.imagePort)
+        val uppedHires = imageScaleByModel(Upscaler.`4xNomos8k_atd_jpg`, hiresImage.imagePort)
 
         val final = imageScaleBy {
             image = uppedHires.imagePort

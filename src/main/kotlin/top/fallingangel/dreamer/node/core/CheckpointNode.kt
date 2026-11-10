@@ -2,13 +2,13 @@ package top.fallingangel.dreamer.node.core
 
 import kotlinx.serialization.json.JsonPrimitive
 import top.fallingangel.dreamer.Workflow
-import top.fallingangel.dreamer.config.Checkpoint
+import top.fallingangel.dreamer.config.CheckpointModel
 import top.fallingangel.dreamer.line.ClipPort
 import top.fallingangel.dreamer.line.ModelPort
 import top.fallingangel.dreamer.line.VAEPort
 
 class CheckpointNode(id: Int) : ComfyNode(id) {
-    lateinit var ckpt: Checkpoint
+    lateinit var ckpt: CheckpointModel
 
     val modelPort = output(ModelPort(this, 0))
 
@@ -31,6 +31,6 @@ inline fun Workflow.checkpoint(block: CheckpointNode.() -> Unit): CheckpointNode
     return node
 }
 
-fun Workflow.checkpoint(ckpt: Checkpoint): CheckpointNode {
+fun Workflow.checkpoint(ckpt: CheckpointModel): CheckpointNode {
     return checkpoint { this.ckpt = ckpt }
 }
