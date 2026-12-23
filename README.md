@@ -1,380 +1,334 @@
 # batch-dreamer
 
-A Kotlin DSL tool for batch-building and submitting ComfyUI workflows.
+用 Kotlin 编写 ComfyUI 工作流，批量提交图像生成任务。
 
-## What It Does
+当一组图只需要更换提示词、模型或随机种子时，可以把变化的部分写成函数参数，把节点和连接保留在函数体里。需要对比两条采样路径时，可以让它们共享同一个模型，再分别引用各自的输出。循环、分支和函数调用都由 Kotlin 处理，ComfyUI 接收最终的节点图。
 
-Author ComfyUI workflows as type-safe Kotlin code, then run them in batch
-against a local ComfyUI instance.
+batch-dreamer 用 Kotlin DSL 表达这张图。节点输出带有类型，输入可以显式引用上游端口，也可以在来源唯一时自动连接。构图的结果是 ComfyUI API 使用的 JSON，构图本身不需要连接服务。
 
-The DSL is a **refactor** of ComfyUI's node graph, not a 1:1 translation —
-nodes are typed classes, connections are typed ports, invalid graphs fail
-at compile time or during `describe()`. GUI-era baggage (pipe nodes,
-reroute helpers, ambiguous enum-as-boolean parameters) is re-evaluated
-rather than mirrored. See 备忘 for the guiding principles.
+## 核心特性
 
-Typical workflow: describe one or more shots (prompt + config), pick a
-mode (`Test(n)` / `Production(n)`), let the runner submit `shots × n`
-jobs — no manual copy-paste between generations.
+- **类型化连接**。模型、CLIP、VAE、潜空间数据和图像等各有对应的端口类型，IDE 可以补全可用属性，编译器可以检查显式连接的类型。
+- **自动接线**。节点按需从当前工作流查找输入。遇到多个同类型候选时，构图会停止并提示指定来源。
+- **本地模型补全**。Gradle 扫描 ComfyUI 模型目录，按资源类别生成 Kotlin 枚举，调用侧可以直接选择本机的模型。
+- **工作流复用**。已有 SDXL、MOSS 和 Anima 的工作流函数，覆盖采样、局部细化和超分等不同组合。批量任务通过本地 ComfyUI 队列执行。
 
-> **Status:** mid-refactor. The typed node system under `node/` is progressively replacing the legacy template-based `WorkflowBuilder`.
-> Design principles in 备忘 are tentative until enough nodes are ported to validate them.
+## 使用示例
 
-## Design
+### 构建一张文生图工作流
 
-The core idea is to express **node relationships** through a DSL. Each node is a typed class with an abstract base (`ComfyNode`) representing
-shared behavior. Nodes declare their outputs as typed ports (`ModelPort`, `ClipPort`, `VAEPort`, etc.), which other nodes reference as inputs —
-forming an explicit, type-safe dependency graph.
+下面的函数改编自 [WorkflowTest](src/test/kotlin/top/fallingangel/dreamer/WorkflowTest.kt)。调用方传入一个 Checkpoint、正负提示词、随机种子和输出目录，就能得到一份可以检查或提交的图。
 
 ```kotlin
-workflow {
-    checkpoint(Model.MiaoMiaoHAREM)
-    val cuttedClip = clipLastLayer(-2)
+import top.fallingangel.dreamer.config.*
+import top.fallingangel.dreamer.line.int
+import top.fallingangel.dreamer.node.core.*
+import top.fallingangel.dreamer.workflow
 
-    val positive = textEncode {
-        clip = cuttedClip.clipPort
-        text = ayaka.positive
+fun textToImage(
+    model: CheckpointModel,
+    prompt: String,
+    negativePrompt: String,
+    imageSeed: ULong,
+    outputDir: String,
+) = workflow {
+    checkpoint(model)
+    val encoder = clipLastLayer(-2)
+
+    val pos = textEncode {
+        clip = encoder.clipPort
+        text = prompt
     }
-    val negative = textEncode {
-        clip = cuttedClip.clipPort
-        text = ayaka.negative
+    val neg = textEncode {
+        clip = encoder.clipPort
+        text = negativePrompt
     }
 
     emptyLatent {
-        width = 1024
-        height = 1536
+        width = int(1024)
+        height = int(1536)
     }
 
-    val sampler = sampler {
-        this.positive = positive.conditioningPort
-        this.negative = negative.conditioningPort
-        seed = Random.nextULong()
+    val sampled = ksampler {
+        positive = pos.conditioningPort
+        negative = neg.conditioningPort
+        seed = imageSeed
         steps = 30
         cfg = 5.0
-        sampler = Sampler.EulerAncestral
-        scheduler = Scheduler.Karras
+        sampler = Sampler.euler_ancestral
+        scheduler = Scheduler.karras
         denoise = 1.0
     }
 
-    vaeDecode {
-        samples = sampler.latentPort
-    }
-
+    vaeDecode(sampled.latentPort)
     imageSaver {
-        name = "神里绫华"
-        path = "C:\\Users\\15203\\ComfyUI\\output"
-        extension = Extension.PNG
+        name = "landscape"
+        path = outputDir
+        extension = Extension.png
     }
 }
 ```
 
-> Note: `positive` / `negative` 需要显式引用因为 Conditioning 在池里会有多实例；`model` / `clip` / `vae` 未在 sampler 块中出现，因为端口池自动解析（池中仅一个实例时无歧义）。
+图中有两处值得留意。
 
-## Architecture
+- `checkpoint` 同时提供模型、CLIP 和 VAE。采样器可以自动找到唯一的模型，解码器也可以自动找到唯一的 VAE。
+- `clipLastLayer` 又产生了一个 CLIP。此时原始 CLIP 和调整后的 CLIP 都可用，两个 `textEncode` 显式选择后者。正负条件也具有相同类型，由调用方分别赋给 `positive` 和 `negative`。
 
-```
-Generator.kt              Entry point — define shots, configure workflow, submit
-  generate(mode) { }      Batch control (repeat count, test vs production)
-    workflow { }          DSL — wire nodes, configure parameters
-      ComfyNode           Abstract base for all nodes
-      PortManager         Tracks produced ports, resolves node connections
-      http.sendPrompt()   Submits built JSON to ComfyUI (localhost:8188)
-```
+### 端口自动解析与显式引用
 
-## Node Packages
-
-Nodes live under `node/`, organized by the ComfyUI extension they belong to:
-
-| Package       | Source                                                                 |
-|---------------|------------------------------------------------------------------------|
-| `node/core`   | ComfyUI built-in nodes                                                 |
-| `node/impact` | comfyui-impact-pack + comfyui-impact-subpack (merged into one package) |
-| `node/<ext>`  | Other extensions, one package each                                     |
-
-## Key Concepts
-
-### `Shot` — Prompt Structure
-
-> The current `Shot` structure is carried over from the pre-refactor codebase and will be redesigned once the first end-to-end typed-node workflow is validated.
-> Fields and assembly rules below reflect current behavior, not the target design.
-
-A `Shot` represents one image task, broken into semantic layers:
-
-| Field         | Role                                       |
-|---------------|--------------------------------------------|
-| `profile`     | Character name, series, base features      |
-| `body`        | Clothing, accessories, exposed areas       |
-| `scene`       | Location, environment, time of day         |
-| `pose`        | Actions and posture                        |
-| `faceOverlay` | Temporary face states (blush, sweat, etc.) |
-| `framing`     | Camera angle and composition               |
-| `lighting`    | Lighting description                       |
-| `negative`    | Optional negative prompt additions         |
-
-These are assembled into a `positive` prompt and a `faceFix` prompt automatically.
-
-### `GenerateMode`
-
-| Mode            | Behavior                              |
-|-----------------|---------------------------------------|
-| `Test(n)`       | n repeat, uses low-res preview output |
-| `Production(n)` | n repeats, full resolution            |
-
-## Requirements
-
-- ComfyUI running locally on port `8188`
-- Required ComfyUI extensions: Impact Pack / Impact Subpack / ...
-- JDK 21
-
-## Running
-
-```bash
-./gradlew run                    # Submit configured shots
-./gradlew run --args="state"     # Check queue state
-./gradlew run --args="clear"     # Clear queue and interrupt current job
-```
-
-## 备忘
-
-### 设计原则
-
-**0. DSL 是对 ComfyUI 的 refactor，不是翻译。凡是 ComfyUI 的 GUI 包袱，在 DSL 层都值得重新评估。**
-1. 字面量保真，Kotlin 不合法时用反引号
-2. 参数名去除 ComfyUI 前缀后 snake→camel 机械翻译
-3. 节点类型名采用家族规范（xxxDetector / xxxDetailer / xxxSampler）
-4. 类型错误才改类型，命名误导才改名，其他保持 1:1
-5. 校验在 `describe()` 里做，前移 ComfyUI 运行时错误
-
-### 节点映射模式
-
-ComfyUI 节点到 DSL 节点不是 1:1 映射。某些 ComfyUI 节点的设计逻辑根植于图形界面（视觉接线、动态分派、多输出复用），到了类型安全的代码 DSL 层，需要重新评估其映射方式。
-
-本章节列出已识别的映射模式：
-
-1. **互斥输出拆分** —— 一个 ComfyUI 节点对应多个 DSL 类（输入参数动态决定输出路径的场景）
-2. **主副产出分离** —— 一个 DSL 类内部区分主产出（进池）与副产出（变量引用）
-3. **GUI 工具节点的省略** —— 不实现纯接线用途的 ComfyUI 节点
-
-每种模式独立成节，列出触发场景、策略、原理、代价、识别信号。遇到新节点时按这三条对照排查，命中即套用。
-
-#### 互斥输出拆分
-
-**触发场景：** ComfyUI 原生节点存在"一个节点类型，多个输出槽，根据输入参数动态决定哪个槽有效"的设计。
-
-**典型案例：** `UltralyticsDetectorProvider` —— 单节点类型，输出槽 0 是 BBOX_DETECTOR，输出槽 1 是 SEGM_DETECTOR。节点根据 model_name（`bbox/*.pt` 或
-`segm/*.pt`）决定路由到哪个槽，另一个槽在运行时无效。
-
-**DSL 层策略：** 拆成 N 个 Kotlin 节点类，每类对应一条输出路径。各自持有独立的 Produces 接口、独立的端口声明、独立的参数枚举（若参数也互斥）。所有类的
-`describe()` 输出相同的 `class_type`，对 ComfyUI 表现为同一个节点。
-
-**为什么拆：**
-
-- 端口池模型要求端口是**静态声明**的产出承诺，不是运行时条件产物。强行把"可能产出 A 或 B"塞进一个类，会让 Produces 接口失去类型保证，端口池出现幽灵端口。
-- 输入参数（如模型文件名）与输出类型存在函数关系时，用不同的 DSL 入口承担这个分派，比在一个入口内做运行时分派更符合 Kotlin 的类型系统。
-- 互斥参数放进同一个枚举会让用户能写出编译通过但语义错误的代码（用 segm 模型调出 bbox 端口）。拆分后编译期即锁死。
-
-**代价与接受：** 一个 ComfyUI 节点类型对应多个 DSL 类，概念上有轻微泄漏。接受这个代价，因为 ComfyUI 原节点本身就是"多个功能硬塞在一个节点里"的设计，DSL
-拆回去更贴近它的本质结构。
-
-**识别触发条件的信号：**
-
-1. 节点有多个输出槽，但文档/行为表明同一次运行只有部分槽有效
-2. 输入参数决定哪些输出槽有效（通常是文件名后缀、模式枚举、bool 开关）
-3. 下游节点对不同输出槽的消费方式完全不同（不同的端口类型）
-
-命中任意两条，考虑拆分。三条都命中，必拆。
-
-#### 多同类型输出的主副产出分离
-
-**触发场景：** ComfyUI 原生节点在同一次运行中产出多个相同端口类型的输出，其中只有一个在主干工作流里被常规消费，其余是诊断/中间产物/特殊用途。
-
-**典型案例：** `FaceDetailer` —— 产出 4 个 Image 类型的输出：
-
-- 输出槽 0：`image`（最终修复图）—— 主干产出，流向 VAEEncode/SaveImage/下一个 KSampler
-- 输出槽 1：`cropped_refined`（裁切修复图数组）—— 诊断/调试用
-- 输出槽 2：`cropped_enhanced_alpha`（带 alpha 的裁切图数组）—— 特殊合成用途
-- 输出槽 5：`cnet_images`（ControlNet 预处理图数组）—— 诊断用
-
-**DSL 层策略：** 节点类持有所有端口作为属性字段，但**只有主产出通过 Produces 接口暴露**，因此只有主产出进入端口池。副产出作为节点实例的公开属性存在，需要的消费者显式引用。
+假设 `base` 和 `alternate` 是两个 Checkpoint，`style` 是一个 LoRA。只有一个 Checkpoint 时，LoRA 的模型和 CLIP 输入都可以省略。
 
 ```kotlin
-class FaceDetailer(id: Int) : ComfyNode(id), ProducesImage, ProducesMask, ProducesDetailerPipe {
-    override val imagePort = ImagePort(this, 0)  // 主产出：通过接口暴露，进池
-
-    // 副产出：节点属性，不进池，需要时显式引用
-    val croppedRefinedPort = ImagePort(this, 1)
-    val croppedEnhancedAlphaPort = ImagePort(this, 2)
-    val cnetImagesPort = ImagePort(this, 5)
-
-    override val maskPort = MaskPort(this, 3)
-    override val detailerPipePort = DetailerPipePort(this, 4)
+workflow {
+    checkpoint(base)
+    lora(style)
 }
 ```
 
-**调用侧：**
+在 `lora(style)` 前再加一行 `checkpoint(alternate)`，两个输入就各有两个候选。DSL 不会默认选择最后加载的模型。可以保留节点引用，明确指定 LoRA 应用在哪一组输出上。
 
 ```kotlin
-val detailer = faceDetailer { 
-    // ...
+workflow {
+    val source = checkpoint(base)
+    checkpoint(alternate)
+    lora {
+        model = source.modelPort
+        clip = source.clipPort
+        lora = style
+    }
 }
-// 后续节点自动 attach detailer.imagePort（池里唯一的 Image 主产出）
-
-// 需要诊断图时显式引用副产出
-saveImage { image = detailer.croppedRefinedPort }
 ```
 
-**为什么分离：**
+这两段只展示连接关系。要生成图片，还需要像前面的完整示例一样接入采样、解码和输出节点。
 
-- 如果所有同类型端口都进池，池里瞬间出现多个 Image，触发"多实例歧义"规则，每次后续 Image 消费都要显式引用。但 99% 的场景下用户只想用主产出，这是不必要的摩擦。
-- 副产出的扇入扇出极低——消费它们的节点屈指可数，消费者明确知道自己要哪个。符合"端口池管管线主干，不管配件和副产出"的第二层分层规则。
-- Produces 接口的"每种类型一个端口"契约得以保留，不需要引入 `List<Port>` 等复杂形状。
+### 批量生成
 
-**主产出的判定：**
-
-主产出是**语义判断**，不是机械规则（不是"第一个槽"，不是"文档第一个提到的"）。作者基于对节点典型用法的理解决定哪个端口最常被主干消费。
-
-判定依据：
-
-- 哪个端口会流向后续的主干节点（KSampler、VAEEncode、SaveImage 等）？
-- 哪个端口是节点"正经用法"的产物？
-- 用户写"我用了 FaceDetailer 给脸修图"时心里想的是哪个输出？
-
-对节点作者来说这个判断几乎没成本，因为写节点时就是最清楚它正经用法的人。
-
-> 主产出判错的代价是用户在常见场景需要多写一行显式引用，不会导致错误，只是 DX 下降。可以后续根据使用反馈调整。
-
-**识别触发条件的信号：**
-
-1. 同一次运行中，节点产出多个同端口类型的输出
-2. 这些输出的用途语义不对等（主干 vs 诊断 vs 特殊用途）
-3. 只有其中一个会被下游主干节点消费
-
-三条全中，套用此模式。
-
-#### GUI 工具节点的省略
-
-**触发场景：** ComfyUI 原生节点中，某些节点存在的唯一目的是为图形界面接线服务——减少视觉上的连线数量、提供拖拽便利、做接线中转。它们不承担任何数据变换职责，纯粹是 GUI 层的工具。
-
-**典型案例：**
-
-- **Pipe 系列**（`ToDetailerPipe` / `FromDetailerPipe` / `ToBasicPipe` / `FromBasicPipe` 等）—— 把多个独立数据（model、clip、vae、positive、negative、detector 等）打包成单一连接，让 GUI 中一根线代替十根线。
-- **Reroute** —— 在 GUI 里中转连线走向，方便布线美观。
-- **PrimitiveNode** —— 在 GUI 里把常量值显式化为节点，方便共享给多个消费者。
-
-**DSL 层策略：不实现这些节点。**
-
-代码 DSL 里没有"接线视觉混乱"的问题——端口池机制本身就在自动处理多端口传递。Pipe 节点在 DSL 层会变成纯负收益：多一个节点定义、多一个变量、多一种端口类型，换不来任何便利。
+把构图和提交分开，就能在提交前打印 JSON，也可以用普通 Kotlin 循环控制任务数量。下面沿用前面的 `textToImage`，为每条提示词分别提交两个固定种子的任务。
 
 ```kotlin
-// 不要这样（模拟 Pipe 的写法）
-val pipe = toDetailerPipe { 
-    // model = ...; clip = ...; vae = ...; positive = ...; ... 
-}
-val detailer = faceDetailer { detailerPipe = pipe.detailerPipePort }
+import top.fallingangel.dreamer.api.http
+import top.fallingangel.dreamer.api.sendPrompt
+import top.fallingangel.dreamer.config.CheckpointModel
 
-// 应该这样（直接用展开版本）
-val detailer = faceDetailer {
-    positive = positiveText.conditioningPort
-    negative = negativeText.conditioningPort
-    bboxDetector = bbox.bboxPort
-    // model/clip/vae 由端口池自动取，无需显式写
+suspend fun submitBatch(model: CheckpointModel, outputDir: String) {
+    val prompts = listOf("a lake at dawn", "a lake at dusk")
+    for (prompt in prompts) {
+        for (seed in listOf(42uL, 43uL)) {
+            val graph = textToImage(model, prompt, "blurry", seed, outputDir)
+            http.sendPrompt(graph)
+        }
+    }
 }
 ```
 
-**为什么省略：**
+[ComfyApi.kt](src/main/kotlin/top/fallingangel/dreamer/api/ComfyApi.kt) 将图放入请求体的 `prompt` 字段，发送到本机的 `POST /prompt`。上例会提交四次请求，图片由 ComfyUI 在执行到保存节点时写出。只想检查图结构时，将 `http.sendPrompt(graph)` 换成 `println(graph)` 即可。
 
-- DSL 不存在视觉接线问题，端口池已经在解决"多数据如何传递给下游"。Pipe 的存在价值在 GUI 层完全失效。
-- 实现 Pipe 节点会引入额外的端口类型（DetailerPipePort 等），但这种端口类型本质是不透明数据块——它打包了什么、解包出什么，端口池层无法管理。是对端口池模型的概念污染。
-- 用户写 DSL 时的心智成本是"我需要哪些数据"，Pipe 强行多出一层"我需要先打包再解包"，反向增加复杂度。
+## 设计与实现
 
-**前提条件：**
+### 工作流与节点
 
-此模式成立的前提是被省略节点存在**展开版本**（直接接受独立输入参数）。Impact Pack 的 Pipe 系列均满足此条件——FaceDetailer、Detailer 系列都同时提供 Pipe 版本和展开版本。
+每次调用 [`workflow { }`](src/main/kotlin/top/fallingangel/dreamer/Workflow.kt) 都会创建独立的节点列表和端口池。节点按代码中的调用顺序注册。
 
-**例外：仅有 Pipe 输入的节点。**
+1. `Workflow` 扩展函数取得从 1 开始的节点 ID，创建节点并应用配置块。
+2. `register` 调用节点的 `attach`，从已注册的上游输出中绑定输入。随后 `produce` 将当前节点声明的输出加入端口池。
+3. DSL 块执行结束后，`build()` 逐个调用节点的 `toComfyApi()`。节点通过 `describe()` 提供参数、ComfyUI 节点类型和标题，最终按节点 ID 组装为 `JsonObject`。
 
-若某节点只接受 Pipe 输入而无展开版本，则必须实现对应的 Pipe 节点。届时按普通端口处理（DetailerPipePort 是 Port 的直接子类，平铺在端口类型列表中，不建 sealed Pipe 父类）。
+例如，文生图示例中第一个节点加载 Checkpoint，第二个节点调整 CLIP 层数。第二个节点的输入在 JSON 中表示为：
 
-实践中此类节点极少。Impact Pack 等主流插件的设计惯例是 Pipe 与展开版本并存。
+```json
+{
+  "stop_at_clip_layer": -2,
+  "clip": ["1", 1]
+}
+```
 
-**识别触发条件的信号：**
+`"1"` 是上游节点 ID，数字 `1` 是从 0 开始的输出槽位。调用侧只需要认识 `clipPort`，槽位编号由节点实现维护。
 
-1. 节点的所有输入与输出在数据类型上完全对应（输入 X+Y+Z，输出 X+Y+Z 的打包/解包）
-2. 节点不做任何数据变换，纯粹是格式重组
-3. 节点存在的文档说明聚焦于"简化连线"、"方便接线"等 GUI 用语
-4. 节点有"展开版本"的对应物可供直接使用
+### 类型化端口与解析规则
 
-四条全中即为 GUI 工具节点，省略实现。
+[`Port`](src/main/kotlin/top/fallingangel/dreamer/line/Port.kt) 保存产出节点和槽位。它的子类表示连接上传递的数据，例如 `ModelPort`、`ClipPort` 和 `ImagePort`。将 `source.clipPort` 赋给要求 `ModelPort` 的输入会在编译时失败。
 
-### 端口类型判定标准
+节点通过 [`PortManager.bind`](src/main/kotlin/top/fallingangel/dreamer/line/PortManager.kt) 为指定属性启用自动解析。每次绑定只检查当前工作流中已经入池的同类型端口。
 
-**问题：** 一个新节点引入了某种数据产物（Model、Mask、UpscaleModel、某种 Detector……）。该不该把它提升为端口类型（纳入 PortManager 管理），还是作为节点间的直接引用处理？
+| 输入状态 | 处理方式 |
+| --- | --- |
+| 已显式赋值 | 保留调用方的选择 |
+| 未赋值，只有一个候选 | 自动绑定 |
+| 未赋值，没有候选 | 必填输入报错，可选输入保持未赋值 |
+| 未赋值，有多个候选 | 报告类型和候选数量，要求显式指定 |
 
-**核心判据：扇入扇出。**
+绑定不会消耗端口，后续节点仍可复用同一个输出。增加分支也可能让原先唯一的来源变得有歧义，此时需要补上显式引用。对于正负条件这样由用途区分的输入，`KSamplerNode` 直接要求调用方分别指定。
 
-一个数据类型值得成为端口类型，当且仅当它在工作流中**多对多流动**：多种节点产出它，多种节点消费它，并且它会在主干上经过多手处理。
+### 参数校验
 
-#### 现有端口类型的共性
+类型相符只是连接成立的第一步。各节点在 `describe()` 中检查构图时已知的参数，例如：
 
-| 类型           | 产出者示例                                   | 消费者示例                        |
-|--------------|-----------------------------------------|------------------------------|
-| Model        | Checkpoint, Lora, ModelSamplingDiscrete | Lora, KSampler               |
-| Clip         | Checkpoint, Lora                        | CLIPTextEncode, Lora         |
-| VAE          | Checkpoint, VAELoader                   | VAEDecode, VAEEncode         |
-| Latent       | EmptyLatent, VAEEncode, KSampler        | KSampler, VAEDecode          |
-| Image        | VAEDecode, LoadImage, 各类预处理             | SaveImage, 各类预处理, ControlNet |
-| Conditioning | CLIPTextEncode, ControlNetApply         | KSampler, ControlNetApply    |
-| BBox         | BBoxDetectorProvider                    | FaceDetailer                 |
-| Segm         | SegmDetectorProvider                    | FaceDetailer                 |
+- `KSamplerNode` 检查步数、CFG 和降噪强度，其中 `denoise` 取值为 0 到 1。
+- `EmptyLatentNode` 的宽高可以是整数字面量，也可以来自上游的整数端口。对于 `int(1024)` 这样的字面量，节点能检查它是否为正数且能被 8 整除。上游计算结果要等到执行时才知道。
 
-每一种都是多产出者 × 多消费者，都会在池里**同时存在多个实例**，都需要自动取/歧义报错的规则来管理。
+这划分了三类错误的发现时机。Kotlin 检查显式引用的类型，构图过程检查自动连接和已实现的参数约束，模型是否能加载、扩展是否可用等问题仍需在 ComfyUI 环境中验证。
 
-**注：** BBox 和 Segm 当前在项目中仅各有一对产出者/消费者实现，但在 ComfyUI 生态中为典型的多 × 多场景：
+### 模型资源代码生成
 
-- **BBox 产出者：** UltralyticsDetectorProvider、MMDetDetectorProvider 等多种检测器提供节点
-- **BBox 消费者：** FaceDetailer、BBOXDetailer、BBoxDetectorSEGS、ImpactSimpleDetectorSEGS 等
-- **Segm 同理：** 多种检测器/分割器产出，多种 Detailer 和 SEGS 转换节点消费
+模型文件名会随本地安装情况变化。把文件名写成字符串容易拼错，手工维护一份模型清单又需要在增删文件时同步更新。
 
-判据看生态，不看项目当前实现进度。入池是符合"多 × 多"共性的决策，不是前瞻性投资。
+[构建脚本](build.gradle.kts) 中的 `comfyModelRegistry` 任务读取 `comfyModelsDir`，按目录扫描 `.safetensors`、`.ckpt`、`.pth` 和 `.pt` 文件。任务为每类资源生成一个 Kotlin 枚举，并将其写入 `build/generated/kotlin`。例如：
 
-#### 判定流程
+| 模型所在目录 | 生成的枚举 | 节点接受的接口 |
+| --- | --- | --- |
+| `checkpoints/` | `Checkpoint` | `CheckpointModel` |
+| `diffusion_models/` | `UNet` | `UNetModel` |
+| `loras/` | `LoRA` | `LoRAModel` |
+| `ultralytics/bbox/` | `BBox` | `BBoxModel` |
 
-**问三个问题：**
+枚举项取自不含扩展名的文件名，`value` 保存 ComfyUI 所需的相对路径。例如 `checkpoints/demo/landscape.safetensors` 对应 `Checkpoint.landscape`，提交时使用 `demo/landscape.safetensors`。
 
-1. 有多少种节点产出它？
-2. 有多少种节点消费它？
-3. 同一个工作流里，池里是否会自然地出现该类型的多个实例？
+`compileKotlin` 依赖该任务。重新生成后，引用已删除模型的代码会在编译时暴露出来。节点只依赖[模型接口](src/main/kotlin/top/fallingangel/dreamer/config/ModelFiles.kt)，测试可以自行提供文件名。
 
-**答案路径：**
+### 工作流复用与组合
 
-- 多 × 多 × 是 → **入池**，建立端口类型
-- 1 × 1 → **不入池**，走变量引用
-- 多 × 1 或 1 × 多 → **倾向不入池**，但看具体场景（下一节）
+[workflow/prelude](src/main/kotlin/top/fallingangel/dreamer/workflow/prelude) 中的函数各自构图并提交，调用方可以按任务选择组合方式。
 
-#### 边界场景
+| 工作流 | 组合方式 |
+| --- | --- |
+| [SDXL 测试](src/main/kotlin/top/fallingangel/dreamer/workflow/prelude/SDXLTest.kt) | 从 Checkpoint 开始，传入提示词、尺寸和采样参数 |
+| [SDXL 生产](src/main/kotlin/top/fallingangel/dreamer/workflow/prelude/SDXLProd.kt) | 分别细化面部和手部，再接入后续放大与采样步骤 |
+| [MOSS](src/main/kotlin/top/fallingangel/dreamer/workflow/prelude/Moss.kt) | 通过可选的 `faceImprover` 配置局部细化流程 |
+| [Anima](src/main/kotlin/top/fallingangel/dreamer/workflow/prelude/Anima.kt) | 接收模型加载和调度器构建函数，使用自定义采样流程，可通过 `upscaler = null` 跳过超分 |
 
-**1 × 多（一种产出者，多种消费者）：** 池里最多只有一个实例，不会有歧义。不入池，节点暴露一个公开端口属性，需要的消费者直接引用。
+例如 Anima 的 `schedulerLoader` 类型是 `Workflow.(Int) -> Unit`。调用方拿到步数后直接在当前图中创建调度器节点。这样，替换调度器时可以保留后续的采样、解码和保存逻辑。
 
-**多 × 1（多种产出者，一种消费者）：** 看工作流里是否常出现"选一个产出者提供给消费者"的场景。如果消费者总是紧跟某个产出者使用，1:1
-绑定处理。如果需要在多个产出者里挑一个，入池逼迫显式引用反而更清晰。
+## 设计取舍
 
-**UpscaleModel 的定位：** Loader 产出，Upscaler 消费。1 × 1。走变量引用（`loader.upscaleModelPort`），便利函数封装。不入池。
+### 哪些节点语义应该保留
 
-**BBox / Segm Detector 的定位：** 目前 Ultralytics 拆分后两个 Provider 各自产出，FaceDetailer 消费。当前是 1 × 1，可以不入池。但若未来引入其他
-Detector 产出者或消费者（MMDet、SAM 相关节点），扇入扇出增加，届时重新评估。**暂时入池作为前瞻投资也可接受**——BBox/Segm 的语义独立性很强，不会被误当作其他类型。
+节点实现需要生成 ComfyUI 能识别的类型、输入名和输出槽位。调用侧尽量保留熟悉的参数词汇，按 Kotlin 惯例使用驼峰命名，采样器等枚举值尽量沿用原始拼写。遇到由界面操作决定的结构，则重新考虑它在代码中的用途。
 
-**Mask 的定位：** 当前未实现。若开展 inpainting 工作流，SetLatentNoiseMask、MaskComposite、各种 inpainting 节点都会消费，预处理节点会产出——典型的多 ×
-多。届时入池，成为第九个端口类型。
+下面几个例子分别涉及输入决定输出、多个输出共享类型，以及只为方便连线而存在的节点。
 
-#### 抵抗诱惑：别为每个数据类型都建端口类型
+### 由输入决定的互斥输出
 
-每新增一种端口类型，都会增加：
+`UltralyticsDetectorProvider` 通过模型路径区分边界框检测和分割。若一个 Kotlin 类始终公开两种输出，即使调用方选择了边界框模型，下游也能引用一个不适用的分割端口。
 
-- 一个 Port 子类
-- 一个 Produces 接口
-- PortManager 里的一组管理代码
-- 所有消费该类型的节点需要声明 attach 规则
+DSL 为两条路径分别定义了节点，序列化时仍然使用相同的 ComfyUI 节点类型。
 
-这些成本在 1 × 1 场景下换不到任何收益——变量引用一行代码搞定。只有在确实会出现歧义（池里多实例）、确实需要自动取的便利性时，入池才值得。
+| Kotlin 节点 | 输入资源 | 对外提供的端口 | 输出槽位 |
+| --- | --- | --- | --- |
+| `BBoxDetectorNode` | `BBoxModel` | `BBoxPort` | 0 |
+| `SegmDetectorNode` | `SegmModel` | `SegmPort` | 1 |
 
-**结论简化为一句话：** 端口池管管线，不管配件。管线是多手流转的主干数据，配件是节点间的私有依赖。
+这样会多维护一个类，但模型类别和可用输出在编写代码时就已确定。判断是否值得拆分时，关键在于输入选择是否改变了下游能够使用的端口。
+
+### 同类型输出如何参与自动连接
+
+`RegionDetailerNode` 对应 ComfyUI 的 `FaceDetailer`。它在一次执行中可以产生多种图像。如果四个图像端口全部加入端口池，后续节点即使只关心最终修复图，也要在多张中间图之间做选择。
+
+| 输出 | 槽位 | 使用方式 |
+| --- | --- | --- |
+| `imagePort`，最终修复图 | 0 | 加入端口池 |
+| `croppedRefinedPort`，裁切修复图 | 1 | 通过节点属性显式引用 |
+| `croppedEnhancedAlphaPort`，带透明通道的裁切图 | 2 | 通过节点属性显式引用 |
+| `maskPort`，遮罩 | 3 | 作为独立的 `MaskPort` 加入端口池 |
+| `cnetImagesPort`，ControlNet 预处理图 | 5 | 通过节点属性显式引用 |
+
+节点用 `output(...)` 标记参与自动连接的输出。选择依据是下游通常需要哪一份结果，槽位顺序只用于序列化。例如 `SamplerCustomNode` 将槽位 1 的 `denoisedLatentPort` 加入池，槽位 0 的 `latentPort` 供显式引用。
+
+这个选择只减少该节点引入的歧义。若原图和修复图同时在池中，保存图片时仍需指定要保存哪一张。
+
+### 图形界面的辅助节点
+
+在画布上，Pipe 可以把模型、CLIP、VAE 和条件等多条连线打包，Reroute 可以改变连线走向，Primitive 可以让多个节点共享常量。在 Kotlin 中，局部变量能复用常量和端口，函数可以封装一组节点，连线也无需安排视觉走向。
+
+因此，对于只承担上述职责的节点，DSL 直接使用 Kotlin 的表达能力。若某个下游接口确实要求特定的复合数据，仍需按接口要求构造它。
+
+### 什么时候需要新的端口类型
+
+设计节点时需要分别回答两个问题。
+
+1. **这种数据是否需要独立的类型？** 如果两种输出不能互换，例如边界框检测器和分割检测器，独立类型能防止误接。
+2. **这种输出是否适合自动连接？** 观察哪些节点会产生它、哪些节点会消费它，以及同一张图里有多个候选时，调用方如何选择。
+
+模型、图像和潜空间数据会流经多种节点，来源唯一时自动连接可以省去反复传参。对于通常由一个加载器直接交给一个消费者的资源，局部引用往往更清楚。例如 `UpscalerNode` 提供类型化的 `UpscalerPort`，但不将它加入池。`imageScaleByModel(model)` 在函数内部创建加载器，并把端口直接交给放大节点。
+
+## 项目结构
+
+主要代码位于 [src/main/kotlin/top/fallingangel/dreamer](src/main/kotlin/top/fallingangel/dreamer)。
+
+| 路径 | 职责 |
+| --- | --- |
+| `Generator.kt` | 配置批量任务，处理队列命令 |
+| `Workflow.kt` | 注册节点并构建 API JSON |
+| `line/` | 端口类型、输入值和连接解析 |
+| `node/core/`、`node/impact/` | 节点实现及对应的 DSL 扩展函数 |
+| `config/` | 模型接口、采样器、调度器等配置类型 |
+| `workflow/prelude/` | 可直接调用的工作流函数 |
+| `api/` | Ktor HTTP 客户端与 ComfyUI 请求 |
+
+## 环境与运行
+
+### 配置模型目录
+
+使用 JDK 21 和仓库中的 Gradle Wrapper。在项目根目录的本地 `gradle.properties` 中设置模型根目录，例如：
+
+```properties
+comfyModelsDir=D:/ComfyUI/models
+```
+
+在项目根目录运行以下命令生成枚举。Windows PowerShell 下将 `./gradlew` 换成 `.\gradlew.bat`。
+
+```sh
+./gradlew comfyModelRegistry
+```
+
+检查生成的枚举，并将入口及工作流函数中引用的具体模型替换为本机可用的资源。**编译会检查所有主源码**，包括本次不调用的工作流和函数默认参数。若生成任务报告模型文件名包含非法字符，按报错列出的路径检查文件名。
+
+### 提交任务与管理队列
+
+1. 启动本地 ComfyUI，确保 API 可通过端口 `8188` 访问。按工作流安装所用节点，例如保存示例需要 `Image Saver Simple`，使用检测和细化流程时还需检查 Impact Pack、Impact Subpack 等扩展。
+2. 打开 [Generator.kt](src/main/kotlin/top/fallingangel/dreamer/Generator.kt)，检查提示词、任务筛选条件、模型和重复次数。工作流函数中包含本机输出路径，运行前应改为自己的目录。
+3. 在 IntelliJ IDEA 中运行 `Generator.kt` 的 `main`，在运行配置的程序参数中选择操作。
+
+| 程序参数 | 行为 |
+| --- | --- |
+| 无参数 | 按入口代码批量提交任务。当前入口对每个选中的 Shot 调用 10 次 `anima`，每次生成新的随机种子 |
+| `state` | 查询当前运行任务及队列状态 |
+| `clear` | 清空待执行队列，随后中断当前任务，再次查询状态 |
+
+**首次运行建议使用 `state`。** 无参数运行会直接提交任务。`clear` 作用于整个本地 ComfyUI 队列，也会影响其他客户端提交的任务。
+
+## 测试
+
+完成模型目录配置并确认主源码中的模型引用可解析后，运行：
+
+```sh
+./gradlew test
+```
+
+[节点测试](src/test/kotlin/top/fallingangel/dreamer/node) 检查单个节点的参数和输出结构。[工作流测试](src/test/kotlin/top/fallingangel/dreamer/WorkflowTest.kt) 覆盖缺少输入、同类型端口歧义、连接槽位以及完整工作流的 JSON 比对。
+
+这些测试检查构图结果，无需启动 ComfyUI。实际出图还取决于本地模型、扩展和运行环境。
+
+## 项目现状
+
+batch-dreamer 是面向个人批量出图需求的 Kotlin 工具。当前使用方式是编辑 Kotlin 代码，选择已有工作流或用 DSL 组合节点，再由本地 ComfyUI 执行。仓库中的节点覆盖现有工作流用到的功能，接入其他节点时需要补充对应的 Kotlin 实现。
+
+## 下一步：让一套生成方案能在不同工作流之间复用
+
+假设已经为一组图选好了提示词、构图比例和随机种子，想换一个模型架构再跑一遍。哪些参数可以沿用，哪些地方需要重新写？
+
+目前，调用方需要了解每条工作流的具体做法。仅以尺寸为例，MOSS 接收宽高比和总像素数，Anima 和 SDXL 接收宽度和高度。调度器的选择也各不相同，MOSS 接收枚举值，Anima 接收构建调度器的函数，SDXL 生产工作流则在函数内部指定调度器。切换工作流时，即使出图要求没有变，调用方也要重新组织参数。
+
+下一步计划在现有节点 DSL 之上，把可复用的生成参数与具体的构图逻辑分开。初步设计涉及四个概念：
+
+```text
+预设 ── 本次 DSL 调整 ──→ 方案 ── 由所选架构解析 ──→ 计划
+```
+
+- **预设**只记录希望复用的参数，例如常用的采样步数和提示词前缀。预设与架构独立选择。
+- **方案**汇集本次生成所需的参数。调用方可以沿用预设，只覆盖这次想改变的部分。
+- **架构**负责解释方案，决定如何加载模型、计算尺寸、连接采样与局部细化节点。
+- **计划**包含解析得到的具体工作流，供调用方打印检查或提交执行。
+
+首先要验证的是，能否用同一段批量生成代码分别驱动 MOSS、Anima 和 SDXL。切换架构并选好相应的模型资源后，调用方应能沿用提示词、尺寸要求和种子，无需重写节点连接。对照三份计划生成的 JSON，就能检查这些要求在各自的工作流中如何生效，以及哪些差异仍需调用方明确选择。
+
+有关参数覆盖规则、架构如何解释方案，以及仍待验证的问题，参见[生成预设与方案：概念设计](docs/generation-concepts.md)。
