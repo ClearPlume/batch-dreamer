@@ -76,16 +76,19 @@ fun textToImage(
 
 ### 端口自动解析与显式引用
 
-假设 `base` 和 `alternate` 是两个 Checkpoint，`style` 是一个 LoRA。只有一个 Checkpoint 时，LoRA 的模型和 CLIP 输入都可以省略。
+假设 `base` 和 `alternate` 是两个 Checkpoint，`style` 是一个 LoRA。`lora(style)` 默认只处理模型。要同时处理 CLIP，在 LoRA 内调用 `clip()`，也可以用 `clip(0.8)` 单独指定 CLIP 强度。只有一个 Checkpoint 时，两个输入都可以自动连接。
 
 ```kotlin
 workflow {
     checkpoint(base)
-    lora(style)
+    lora {
+        lora = style
+        clip()
+    }
 }
 ```
 
-在 `lora(style)` 前再加一行 `checkpoint(alternate)`，两个输入就各有两个候选。DSL 不会默认选择最后加载的模型。可以保留节点引用，明确指定 LoRA 应用在哪一组输出上。
+在 LoRA 节点前再加一行 `checkpoint(alternate)`，两个输入就各有两个候选。DSL 不会默认选择最后加载的模型。可以保留节点引用，明确指定 LoRA 应用在哪一组输出上。
 
 ```kotlin
 workflow {
@@ -93,8 +96,10 @@ workflow {
     checkpoint(alternate)
     lora {
         model = source.modelPort
-        clip = source.clipPort
         lora = style
+        clip {
+            clip = source.clipPort
+        }
     }
 }
 ```

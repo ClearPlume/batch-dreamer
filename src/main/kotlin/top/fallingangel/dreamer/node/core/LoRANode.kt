@@ -10,36 +10,60 @@ import top.fallingangel.dreamer.line.PortManager
 class LoRANode(id: Int) : ComfyNode(id) {
     lateinit var model: ModelPort
 
-    lateinit var clip: ClipPort
-
     lateinit var lora: LoRAModel
 
-    var strengthModel = 1.0
+    var strength = 1.0
 
-    var strengthClip = 1.0
+    class ClipConfig {
+        lateinit var clip: ClipPort
+        var strength = 1.0
+    }
+
+    private var clipConfig: ClipConfig? = null
+
+    fun clip(block: ClipConfig.() -> Unit) {
+        clipConfig = ClipConfig().apply(block)
+    }
+
+    fun clip(strength: Double = 1.0) {
+        clip { this.strength = strength }
+    }
 
     val modelPort = output(ModelPort(this, 0))
 
-    val clipPort = output(ClipPort(this, 1))
+    val clipPort = ClipPort(this, 1)
+        get() {
+            check(clipConfig != null) { "LoRA node $id has no CLIP output. Configure clip() first." }
+            return field
+        }
 
     override fun attach(manager: PortManager) {
         manager.bind(::model)
-        manager.bind(::clip)
+        clipConfig?.let { manager.bind(it::clip) }
+    }
+
+    override fun produce(manager: PortManager) {
+        super.produce(manager)
+        if (clipConfig != null) manager.add(clipPort)
     }
 
     override fun describe(): NodeDescriptor {
-        require(strengthModel in 0.0..1.0) { "strengthModel must be between 0.0 and 1.0, got <$strengthModel>" }
-        require(strengthClip in 0.0..1.0) { "strengthClip must be between 0.0 and 1.0, got <$strengthClip>" }
+        require(strength in 0.0..1.0) { "strength must be between 0.0 and 1.0, got <$strength>" }
+        val config = clipConfig
+        val params = buildMap {
+            put("lora_name", JsonPrimitive(lora.value))
+            put("strength_model", JsonPrimitive(strength))
+            put("model", model.toConnection())
+            if (config != null) {
+                require(config.strength in 0.0..1.0) { "clip.strength must be between 0.0 and 1.0, got <${config.strength}>" }
+                put("strength_clip", JsonPrimitive(config.strength))
+                put("clip", config.clip.toConnection())
+            }
+        }
 
         return NodeDescriptor(
-            mapOf(
-                "lora_name" to JsonPrimitive(lora.value),
-                "strength_model" to JsonPrimitive(strengthModel),
-                "strength_clip" to JsonPrimitive(strengthClip),
-                "model" to model.toConnection(),
-                "clip" to clip.toConnection(),
-            ),
-            "LoraLoader",
+            params,
+            if (config == null) "LoraLoaderModelOnly" else "LoraLoader",
             "Load LoRA",
         )
     }

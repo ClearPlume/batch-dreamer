@@ -21,7 +21,7 @@ abstract class ComfyNode(val id: Int) {
     /**
      * 收集端口
      */
-    fun produce(manager: PortManager) {
+    open fun produce(manager: PortManager) {
         outputPorts.forEach(manager::add)
     }
 

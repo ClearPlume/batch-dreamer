@@ -61,14 +61,18 @@ class WorkflowTest {
             checkpoint(TestCheckpoint())
             lora {
                 model = noob.modelPort
-                clip = noob.clipPort
                 lora = TestLoRA()
+                clip {
+                    clip = noob.clipPort
+                    strength = 0.0
+                }
             }
         }
 
         val loraInputs = workflow["3"]!!.jsonObject["inputs"]!!.jsonObject
         loraInputs["model"] shouldBe jsonArray(0)
         loraInputs["clip"] shouldBe jsonArray(1)
+        loraInputs["strength_clip"] shouldBe json.parseToJsonElement("0.0")
     }
 
     @Test
