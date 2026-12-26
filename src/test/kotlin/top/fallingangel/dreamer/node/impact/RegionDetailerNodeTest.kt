@@ -53,7 +53,7 @@ class RegionDetailerNodeTest {
 
             segmDetector(segm)
 
-            samLoader(sam)
+            sam(sam)
 
             regionDetailer {
                 this.seed = seed

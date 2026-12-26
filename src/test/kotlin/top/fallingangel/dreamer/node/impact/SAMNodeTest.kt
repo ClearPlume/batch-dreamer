@@ -6,13 +6,13 @@ import top.fallingangel.dreamer.TestSam
 import top.fallingangel.dreamer.workflow
 import kotlin.test.Test
 
-class SAMLoaderNodeTest {
+class SAMNodeTest {
     @Test
     fun `produce correct json`() {
         val sam = TestSam()
 
         val workflow = workflow {
-            samLoader(sam)
+            sam(sam)
         }
 
         val expected = json.parseToJsonElement(

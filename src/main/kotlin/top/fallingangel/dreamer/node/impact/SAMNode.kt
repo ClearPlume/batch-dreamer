@@ -9,7 +9,7 @@ import top.fallingangel.dreamer.line.SamPort
 import top.fallingangel.dreamer.node.core.ComfyNode
 import top.fallingangel.dreamer.node.core.NodeDescriptor
 
-class SAMLoaderNode(id: Int) : ComfyNode(id) {
+class SAMNode(id: Int) : ComfyNode(id) {
     lateinit var sam: SamModel
 
     var deviceMode = DeviceMode.AUTO
@@ -28,14 +28,14 @@ class SAMLoaderNode(id: Int) : ComfyNode(id) {
     }
 }
 
-inline fun Workflow.samLoader(block: SAMLoaderNode.() -> Unit): SAMLoaderNode {
-    val samNode = SAMLoaderNode(nextId).apply(block)
+inline fun Workflow.sam(block: SAMNode.() -> Unit): SAMNode {
+    val samNode = SAMNode(nextId).apply(block)
     register(samNode)
     return samNode
 }
 
-fun Workflow.samLoader(sam: SamModel, deviceMode: DeviceMode = DeviceMode.AUTO): SAMLoaderNode {
-    return samLoader {
+fun Workflow.sam(sam: SamModel, deviceMode: DeviceMode = DeviceMode.AUTO): SAMNode {
+    return sam {
         this.sam = sam
         this.deviceMode = deviceMode
     }
